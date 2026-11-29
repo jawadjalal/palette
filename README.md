@@ -41,6 +41,8 @@ The model is used for taste only. Code does the rest.
 | Cost < $0.001 per palette | **About $0.00012.** That's ~460 tokens in and ~83 out, at Morph's list price for this model of $0.12/M in and $0.80/M out. Repeats cost $0. |
 | An agent applies it with zero edits | **Yes.** I gave the copied block, unedited, to a Claude Haiku coding agent alongside a plain HTML/CSS app. It mapped every rule to a token, used only the palette's hex values, made the primary button the only accent fill, and asked nothing. One gap it found is now fixed in the prompt: a toggle that only removes `.dark` can't override an OS set to dark. |
 | Engine speed | About 1.6 ms per palette, both themes included. |
+| Accessibility | axe (WCAG 2.0–2.2 A/AA) reports zero violations in light, in dark, on the contrast tab and at phone width. These run in CI with Playwright on every push. |
+| Bundle | Under the CI budget of 80 kB of gzipped JS and 4 kB of gzipped CSS. |
 
 ## Use the pieces
 
@@ -93,6 +95,14 @@ The site is a Vite + React 19 app with one Vercel function in `api/palette.ts`. 
 - `run.json` is a real API run recorded with its real arrival times, which the film replays.
 - `film.html` is the camera.
 - `rec.mjs` pipes Playwright screenshots into ffmpeg.
+
+## Built with
+- [React 19](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite) and [Vitest](https://github.com/vitest-dev/vitest): the site and the unit tests.
+- [Playwright](https://github.com/microsoft/playwright) and [axe-core](https://github.com/dequelabs/axe-core) (through `@axe-core/playwright`): the end-to-end and accessibility tests in CI, and the film's frame capture.
+- [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static): encodes the film.
+- [Archivo](https://github.com/Omnibus-Type/Archivo) (its width axis gives the condensed strip names), [Instrument Sans](https://github.com/Instrument/instrument-sans) and [Geist Mono](https://github.com/vercel/geist-font): the fonts.
+- [Morph](https://morphllm.com), serving DeepSeek V4.1 Flash: the one model call.
+- The OKLab maths is [Björn Ottosson's](https://bottosson.github.io/posts/oklab/). The engine has no dependencies on purpose: the colour code is about 400 lines, and a copy from the shadcn registry should drop into any project without adding a package.
 
 ## Licence
 

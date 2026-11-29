@@ -5,13 +5,17 @@
   "description": "Type what you're making. Get a palette a designer would hand you, applied in light and dark, and one click to send it to your coding agent.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build && node scripts/registry.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "registry": "node scripts/registry.mjs"
+    "registry": "node scripts/registry.mjs",
+    "size": "node scripts/size.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "react": "19.2.0",
@@ -24,6 +28,8 @@
     "@vitejs/plugin-react": "5.0.4",
     "typescript": "5.9.3",
     "vite": "7.1.9",
-    "vitest": "3.2.4"
+    "vitest": "3.2.4",
+    "@playwright/test": "1.56.1",
+    "@axe-core/playwright": "4.10.2"
   }
 }

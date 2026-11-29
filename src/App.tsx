@@ -315,7 +315,7 @@ export function App(): ReactElement {
               </button>
             )}
           </div>
-          {tab === 'contrast' ? <Contrast palette={palette} /> : <pre className="code">{exportText[tab]}</pre>}
+          {tab === 'contrast' ? <Contrast palette={palette} /> : <pre className="code" tabIndex={0} aria-label={`${tab} export`}>{exportText[tab]}</pre>}
         </section>
       </main>
 

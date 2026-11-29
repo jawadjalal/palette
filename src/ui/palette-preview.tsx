@@ -82,7 +82,7 @@ export function PalettePreview({ theme, name, mood = '', shares = [56, 16, 10, 6
       <style href="palette-preview" precedence="default">
         {CSS}
       </style>
-      <div className="pp-app" aria-label={`${name} applied to an app screen`}>
+      <div className="pp-app" role="group" aria-label={`${name} applied to an app screen`}>
         <div className="pp-nav">
           <span className="pp-word" style={{ color: 'var(--pp-ink)', fontSize: 15 }}>
             {words[0]}
@@ -138,7 +138,7 @@ export function PalettePreview({ theme, name, mood = '', shares = [56, 16, 10, 6
           </div>
         </div>
       </div>
-      <div className="pp-poster" aria-label={`${name} poster`}>
+      <div className="pp-poster" role="img" aria-label={`${name} poster: ${mood}`}>
         <h3>
           {words.map((w, i) => (
             <span key={i} style={{ display: 'block' }}>

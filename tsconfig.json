@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "api", "registry", "test"]
+  "include": ["src", "api", "registry", "test", "e2e", "playwright.config.ts"]
 }
