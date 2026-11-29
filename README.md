@@ -42,7 +42,8 @@ The model is used for taste only. Code does the rest.
 | An agent applies it with zero edits | **Yes.** I gave the copied block, unedited, to a Claude Haiku coding agent alongside a plain HTML/CSS app. It mapped every rule to a token, used only the palette's hex values, made the primary button the only accent fill, and asked nothing. One gap it found is now fixed in the prompt: a toggle that only removes `.dark` can't override an OS set to dark. |
 | Engine speed | About 1.6 ms per palette, both themes included. |
 | Accessibility | axe (WCAG 2.0–2.2 A/AA) reports zero violations in light, in dark, on the contrast tab and at phone width. These run in CI with Playwright on every push. |
-| Bundle | Under the CI budget of 80 kB of gzipped JS and 4 kB of gzipped CSS. |
+| Bundle | 73.0 kB gzipped JS and 2.5 kB gzipped CSS, against a CI budget of 80 kB and 4 kB. |
+| Tests | 23 unit tests (including the 10,000-seed property test) and 6 Playwright end-to-end tests, green in CI. |
 
 ## Use the pieces
 
