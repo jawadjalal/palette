@@ -12,7 +12,7 @@ import {
   oklchToHex,
   oklchToRgb,
   parseHex,
-} from './space';
+} from './space.js';
 
 export type Role = 'ground' | 'ink' | 'accent' | 'support';
 export type SwatchId = 'ground' | 'ink' | 'accent' | 'support1' | 'support2';
@@ -214,11 +214,14 @@ function buildTheme(mode: Mode, s: Record<SwatchId, Oklch>): Theme {
   // Ground: the brand's own ground when it already lives in this mode, else a quiet derivation.
   const g = s.ground;
   const groundNative = light ? g.l >= 0.8 : g.l <= 0.35;
+  // The other mode swaps roles the way a designer would: a dark brand's light mode sits on its own
+  // light ink colour, and a light brand's dark mode sits on its own dark ink colour.
+  const swapFrom = light ? (s.ink.l >= 0.75 ? s.ink : g) : s.ink.l <= 0.45 ? s.ink : g;
   const ground = groundNative
     ? gamutMap(g)
     : light
-      ? withL(g, 0.972, 0.018)
-      : withL(g, 0.185, 0.03);
+      ? withL(swapFrom, Math.max(0.965, Math.min(0.985, swapFrom.l)), 0.025)
+      : withL(swapFrom, 0.185, 0.035);
   const groundHex = oklchToHex(ground);
   const surface = light
     ? withL(ground, Math.min(0.995, ground.l + 0.022), ground.c * 0.6)
@@ -228,7 +231,8 @@ function buildTheme(mode: Mode, s: Record<SwatchId, Oklch>): Theme {
 
   // Ink: the brand's ink when it already sits on the right side, pushed to ≥ 7:1 for body text.
   const inkNative = light ? s.ink.l <= 0.45 : s.ink.l >= 0.75;
-  const inkStart = inkNative ? s.ink : light ? withL(s.ink, 0.24, 0.05) : withL(s.ink, 0.95, 0.03);
+  const inkFrom = groundNative ? s.ink : g;
+  const inkStart = inkNative ? s.ink : light ? withL(inkFrom, 0.24, 0.05) : withL(inkFrom, 0.95, 0.03);
   const ink = fit(inkStart, bgs, 7);
   const inkL = hexToOklch(ink);
   const inkMuted = fit(withL(inkL, light ? Math.min(0.62, ground.l - 0.32) : Math.max(0.62, ground.l + 0.4)), bgs, 4.6);

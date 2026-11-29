@@ -3,9 +3,9 @@
  * Streams NDJSON: meta, five colours as the model writes them, then `done` with the seed.
  * One small Morph call per new prompt; repeats come from the in-memory cache or the CDN.
  */
-import { LineParser, MODEL, SYSTEM_PROMPT, type ModelEvent, type WireEvent, normalizePrompt, seedFromEvents } from '../src/model/protocol';
-import { normalizeSeed } from '../src/color/palette';
-import { allow } from '../src/server/rate';
+import { LineParser, MODEL, SYSTEM_PROMPT, type ModelEvent, type WireEvent, normalizePrompt, seedFromEvents } from '../src/model/protocol.js';
+import { normalizeSeed } from '../src/color/palette.js';
+import { allow } from '../src/server/rate.js';
 
 export const config = { maxDuration: 20 };
 
@@ -13,6 +13,7 @@ const MORPH_URL = 'https://api.morphllm.com/v1/chat/completions';
 // Per-instance cache. Fluid compute reuses instances, so this catches repeats; the CDN
 // (s-maxage below) catches repeats across instances.
 const cache = new Map<string, WireEvent[]>();
+let warmedAt = 0;
 
 function remember(key: string, events: WireEvent[]): void {
   cache.set(key, events);
@@ -32,6 +33,15 @@ function json(status: number, e: WireEvent, extra: Record<string, string> = {}):
 export async function GET(request: Request): Promise<Response> {
   const t0 = Date.now();
   const url = new URL(request.url);
+  if (url.searchParams.has('warm')) {
+    // Wake this instance and open the TLS connection to Morph before the user presses enter.
+    // fetch keeps the socket in its pool, so the real call skips DNS, TCP and TLS (~100 ms).
+    if (Date.now() - warmedAt > 30_000) {
+      warmedAt = Date.now();
+      await fetch('https://api.morphllm.com/v1/models', { method: 'HEAD', signal: AbortSignal.timeout(2000) }).catch(() => undefined);
+    }
+    return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+  }
   const q = (url.searchParams.get('q') ?? '').slice(0, 200);
   const v = Math.max(0, Math.min(99, Number(url.searchParams.get('v') ?? '0') || 0));
   const norm = normalizePrompt(q);

@@ -3,7 +3,7 @@
  * JSON); `LineParser` turns the token stream into events as each line completes, so the first
  * colour reaches the page while the rest are still being written.
  */
-import type { Role, Seed } from '../color/palette';
+import type { Role, Seed } from '../color/palette.js';
 
 export const MODEL = 'morph-dsv41flash-1017';
 

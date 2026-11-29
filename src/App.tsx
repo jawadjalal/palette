@@ -3,7 +3,7 @@ import { buildPalette, type Mode, type Palette, type Seed, type Swatch } from '.
 import { decodeShare, encodeShare, toAgentPrompt, toCss, toJson, toTailwind } from './color/export';
 import { cssOklch, ratioLabel } from './color/space';
 import type { Role } from './color/palette';
-import { streamPalette } from './client';
+import { streamPalette, warm } from './client';
 import { PalettePreview } from './ui/palette-preview';
 import { Arrow, Check, Copy, Moon, Send, Sun } from './ui/icons';
 
@@ -59,6 +59,18 @@ async function copyText(text: string): Promise<void> {
   }
 }
 
+/** Run after the next paint; falls back to a timer when frames are paused (background tabs). */
+function afterPaint(cb: () => void): void {
+  let done = false;
+  const once = (): void => {
+    if (done) return;
+    done = true;
+    cb();
+  };
+  requestAnimationFrame(() => setTimeout(once, 0));
+  setTimeout(once, 120);
+}
+
 /** Which strip slot a streamed colour lands in: ground, support, support, accent, ink. */
 function slotOf(colors: Live['colors'], i: number): number {
   const c = colors[i];
@@ -103,6 +115,8 @@ export function App(): ReactElement {
   const shown = livePalette ?? palette;
   const shareUrl = `${window.location.origin}${window.location.pathname}#p=${encodeShare(seed, prompt)}`;
 
+  useEffect(warm, []);
+
   useEffect(() => {
     document.documentElement.dataset.theme = mode;
   }, [mode]);
@@ -136,13 +150,13 @@ export function App(): ReactElement {
             setLive((l) => (l ? { ...l, colors: [...l.colors, { role: e.role, name: e.name, hex: e.hex }] } : l));
             if (!first) {
               // Time to first colour on screen: after the next paint.
-              requestAnimationFrame(() => requestAnimationFrame(() => (first = first || performance.now() - t0)));
+              afterPaint(() => (first = first || performance.now() - t0));
             }
           } else if (e.t === 'done') {
             setSeed(e.seed);
             setPrompt(query);
             setLive(null);
-            requestAnimationFrame(() => {
+            afterPaint(() => {
               const s: Stats = { first: first || performance.now() - t0, full: performance.now() - t0, cached: e.cached, ...(e.usage ? { tokens: e.usage } : {}) };
               setStats(s);
               (window.__palette ??= { runs: [], submit: () => {}, setMode: () => {} }).runs.push(s);
@@ -209,6 +223,7 @@ export function App(): ReactElement {
             id="q"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onFocus={warm}
             placeholder="What are you making?"
             autoComplete="off"
             spellCheck={false}
@@ -260,13 +275,15 @@ export function App(): ReactElement {
               <button className="quiet" type="button" onClick={() => void doCopy('link', shareUrl)}>
                 {copied === 'link' ? 'link copied' : 'copy link'}
               </button>
-              <ModeSwitch mode={mode} setMode={setMode} />
             </div>
           </div>
         </section>
 
         <section className="applied">
-          <h2>On a screen and a poster</h2>
+          <div className="applied-head">
+            <h2>On a screen and a poster</h2>
+            <ModeSwitch mode={mode} setMode={setMode} />
+          </div>
           <PalettePreview
             theme={palette.themes[mode]}
             name={palette.name}

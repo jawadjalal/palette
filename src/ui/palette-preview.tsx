@@ -38,7 +38,11 @@ const CSS = `
 .pp-word{font-weight:650;letter-spacing:-.01em;font-size:15px}
 .pp-nav span{font-size:13px;color:var(--pp-ink-muted)}
 .pp-nav .pp-sp{flex:1}
-.pp-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:20px;padding:28px 20px 20px;flex:1}
+.pp-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:start;gap:20px 24px;padding:28px 20px 20px;flex:1}
+.pp-list{grid-column:1/-1;align-self:end;border-top:1px solid var(--pp-line)}
+.pp-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--pp-line);font-size:14px}
+.pp-item:last-child{border-bottom:0}
+.pp-item span{color:var(--pp-ink-muted);font-size:13px;font-variant-numeric:tabular-nums}
 .pp-h{font-size:clamp(24px,2.6vw,34px);line-height:1.02;letter-spacing:-.025em;font-weight:650;margin:0 0 10px;text-wrap:balance}
 .pp-p{font-size:14px;line-height:1.45;color:var(--pp-ink-muted);margin:0 0 20px;max-width:34ch;text-wrap:pretty}
 .pp-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -116,6 +120,21 @@ export function PalettePreview({ theme, name, mood = '', shares = [56, 16, 10, 6
               <span className="pp-tag two">Evening</span>
               <span className="pp-tag">Saved</span>
             </div>
+          </div>
+          <div className="pp-list">
+            {[
+              ['Morning set', '12 min', 'Focus', ''],
+              ['Long exhale', '8 min', 'Evening', ' two'],
+              ['Before the shift', '20 min', 'Saved', ''],
+            ].map(([t, m, tag, cls]) => (
+              <div className="pp-item" key={t}>
+                <b style={{ fontWeight: 550 }}>{t}</b>
+                <span>{m}</span>
+                <i className={`pp-tag${cls}`} style={{ fontStyle: 'normal' }}>
+                  {tag}
+                </i>
+              </div>
+            ))}
           </div>
         </div>
       </div>

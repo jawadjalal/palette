@@ -236,7 +236,8 @@ button {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   display: flex;
-  gap: 2px;
+  flex-direction: column;
+  gap: 3px;
   font: 500 11px / 1.45 var(--mono);
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -333,8 +334,14 @@ button {
 .export {
   margin-top: 80px;
 }
+.applied-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 16px;
+}
 .applied h2 {
-  margin: 0 0 18px;
+  margin: 0;
   font-size: 15px;
   font-weight: 600;
 }

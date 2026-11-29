@@ -1,6 +1,6 @@
 /** Every way a palette leaves the page: the agent prompt, CSS, Tailwind v4, JSON tokens, a share link. */
-import { cssOklch, hexToOklch, ratioLabel } from './space';
-import { type Palette, type Seed, type Role, TOKEN_NAMES, type TokenName, normalizeSeed } from './palette';
+import { cssOklch, hexToOklch, ratioLabel } from './space.js';
+import { type Palette, type Seed, type Role, TOKEN_NAMES, type TokenName, normalizeSeed } from './palette.js';
 
 const TOKEN_USE: Record<TokenName, string> = {
   ground: 'page background',
@@ -32,13 +32,13 @@ export function toCss(p: Palette, varPrefix = ''): string {
   ].join('\n');
 }
 
-export function toTailwind(p: Palette): string {
+/** Tailwind v4 wiring. With `withVars` it is a complete file; without, it goes after the CSS variables. */
+export function toTailwind(p: Palette, withVars = true): string {
   return [
     `@import "tailwindcss";`,
     ``,
     `@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));`,
-    ``,
-    toCss(p),
+    ...(withVars ? [``, toCss(p)] : []),
     ``,
     `@theme inline {`,
     ...TOKEN_NAMES.map((t) => `  --color-${t}: var(--${t});`),
@@ -117,10 +117,10 @@ ${toCss(p)}
 \`\`\`
 
 ## Tailwind v4
-If the project uses Tailwind v4, put this in the main CSS file instead of the block above (it includes it), then use the utilities \`bg-ground\`, \`bg-surface\`, \`text-ink\`, \`text-ink-muted\`, \`border-line\`, \`bg-accent text-accent-ink\`, \`text-accent-text\`, \`bg-support text-support-ink\`, \`bg-support-2 text-support-2-ink\`.
+If the project uses Tailwind v4, the main CSS file starts with the first two lines below, then the CSS variables above, then the \`@theme inline\` block. Then use \`bg-ground\`, \`bg-surface\`, \`text-ink\`, \`text-ink-muted\`, \`border-line\`, \`bg-accent text-accent-ink\`, \`text-accent-text\`, \`bg-support text-support-ink\`, \`bg-support-2 text-support-2-ink\`.
 
 \`\`\`css
-${toTailwind(p)}
+${toTailwind(p, false)}
 \`\`\`
 
 ## Usage rules
@@ -134,10 +134,10 @@ ${pairRows.join('\n')}
 ${passing} of ${p.pairs.length} checked pairs pass (light, dark and the palette's own labels). Put text only on these pairs. If you need another pair, check it reaches 4.5:1 first.
 
 ## Steps
-1. Add the variables (or the Tailwind block) above.
+1. Add the CSS variables above to the global stylesheet (with the Tailwind lines if the project uses Tailwind v4).
 2. Map what exists: page backgrounds to \`ground\`; cards, inputs and menus to \`surface\`; body text to \`ink\`; secondary text to \`ink-muted\`; borders to \`line\`; the primary button to \`accent\` with \`accent-ink\` text; links to \`accent-text\`; tags, badges and chart series to \`support\` / \`support-2\` with their \`-ink\` text.
 3. Remove hard-coded colours that these tokens replace. Keep semantic colours (error red, success green) only if the project already has them.
-4. Dark mode: the \`.dark\` / \`[data-theme="dark"]\` block and the media query already switch every token. Don't invert or recompute anything.
+4. Dark mode: the \`.dark\` / \`[data-theme="dark"]\` block and the media query already switch every token. Don't invert or recompute anything. The media query follows the OS when \`<html>\` has neither class, so a manual theme toggle should set \`.dark\` or \`.light\` on \`<html>\`, never just remove \`.dark\`.
 5. Check: exactly one accent-filled element per view.
 ${link ? `\nPalette: ${link}\n` : ''}`;
 }

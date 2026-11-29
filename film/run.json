@@ -1,0 +1,40 @@
+{
+ "prompt": "a calm meditation app for night shift nurses",
+ "recorded": "2026-11-29T15:36:43.742Z",
+ "base": "https://palette-for-agents.vercel.app",
+ "cache": "miss",
+ "lines": [
+  {
+   "at": 969,
+   "line": "{\"t\":\"color\",\"role\":\"ground\",\"name\":\"Dusk\",\"hex\":\"#1B2230\"}"
+  },
+  {
+   "at": 1026,
+   "line": "{\"t\":\"color\",\"role\":\"ink\",\"name\":\"Linen\",\"hex\":\"#E8E3D9\"}"
+  },
+  {
+   "at": 1091,
+   "line": "{\"t\":\"color\",\"role\":\"accent\",\"name\":\"Pulse\",\"hex\":\"#E9B44C\"}"
+  },
+  {
+   "at": 1120,
+   "line": "{\"t\":\"color\",\"role\":\"support\",\"name\":\"Scrub\",\"hex\":\"#3E5A63\"}"
+  },
+  {
+   "at": 1164,
+   "line": "{\"t\":\"color\",\"role\":\"support\",\"name\":\"Vein\",\"hex\":\"#6B7F8C\"}"
+  },
+  {
+   "at": 1203,
+   "line": "{\"t\":\"meta\",\"name\":\"Quiet Watch\"}"
+  },
+  {
+   "at": 1353,
+   "line": "{\"t\":\"meta\",\"mood\":\"Dim break-room light on worn scrubs, a warm lamp before the world wakes.\"}"
+  },
+  {
+   "at": 1356,
+   "line": "{\"t\":\"done\",\"seed\":{\"name\":\"Quiet Watch\",\"mood\":\"Dim break-room light on worn scrubs, a warm lamp before the world wakes.\",\"colors\":[{\"role\":\"ground\",\"name\":\"Dusk\",\"hex\":\"#1B2230\"},{\"role\":\"ink\",\"name\":\"Linen\",\"hex\":\"#E8E3D9\"},{\"role\":\"accent\",\"name\":\"Pulse\",\"hex\":\"#E9B44C\"},{\"role\":\"support\",\"name\":\"Scrub\",\"hex\":\"#3E5A63\"},{\"role\":\"support\",\"name\":\"Vein\",\"hex\":\"#6B7F8C\"}]},\"cached\":false,\"ms\":902,\"usage\":{\"in\":460,\"out\":82}}"
+  }
+ ]
+}

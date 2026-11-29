@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Palette film</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..650&display=swap" />
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--stage); }
+  :root { --stage: #e7e7e3; }
+  body { transition: background-color .5s cubic-bezier(.2,.8,.2,1); }
+  body.dark { --stage: #050505; }
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  #win { position: absolute; left: 0; top: 0; width: 1440px; border-radius: 16px; overflow: hidden;
+         box-shadow: 0 40px 120px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.06); background: #f1f1ee; }
+  body.dark #win { box-shadow: 0 40px 120px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.07); }
+  #win iframe { display: block; width: 1440px; height: 2600px; border: 0; }
+  #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; opacity: 0; pointer-events: none; z-index: 5;
+            transform-origin: 4px 3px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+  #end { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; z-index: 6;
+         font: 500 60px/1 'Instrument Sans', sans-serif; letter-spacing: -.02em; background: #0e0e0d; color: #ededE8; }
+</style>
+</head>
+<body>
+<div id="world"><div id="win"><iframe id="app" scrolling="no"></iframe></div></div>
+<svg id="cursor" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M4 2.5v17.2l4.6-4.4 2.9 6.6 3-1.3-2.9-6.5h6.4Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
+<div id="end">palette-for-agents.vercel.app</div>
+<script>
+const FPS = 30;
+const W = 1920, H = 1080;
+const params = new URLSearchParams(location.search);
+const frame = document.getElementById('app');
+frame.src = '/?film=1#p=' + (params.get('p') || '');
+const $ = (sel) => frame.contentDocument.querySelector(sel);
+const rect = (sel) => { const r = $(sel).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; };
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const clamp01 = (t) => Math.max(0, Math.min(1, t));
+
+// ---- Shots: regions of the world (the app window is 1440 wide at 0,0). h = w * 9/16.
+const SHOTS = {
+  hero: () => { const s = rect('.strip'); const w = (s.h + 64) / 0.5625; return { x: s.r - w + 28, y: s.y - 32, w }; },
+  ask: () => { const a = rect('.ask'); return { x: -36, y: -40, w: 1120 }; },
+  strip: () => { const s = rect('.strip'); return { x: 24, y: s.y - 104, w: 1290 }; },
+  meta: () => { const m = rect('.meta'); return { x: 8, y: m.y - 330, w: 1180 }; },
+  applied: () => { const a = rect('.applied'); return { x: 62, y: a.y - 26, w: 1316 }; },
+  send: () => { const b = rect('.send'); return { x: b.r - 960, y: b.y - 330, w: 1000 }; },
+  export: () => { const e = rect('.export'); return { x: 0, y: e.y - 36, w: 1040 }; },
+  exportLow: () => { const e = rect('.export'); return { x: 0, y: e.y + 150, w: 1040 }; },
+};
+
+// ---- Timeline (seconds)
+const moves = [
+  { t0: 0, t1: 0, to: 'hero' },
+  { t0: 2.7, t1: 4.3, to: 'ask' },
+  { t0: 8.2, t1: 9.3, to: 'strip' },
+  { t0: 10.9, t1: 12.0, to: 'meta' },
+  { t0: 13.6, t1: 15.2, to: 'applied' },
+  { t0: 19.6, t1: 21.0, to: 'send' },
+  { t0: 23.4, t1: 25.0, to: 'export' },
+  { t0: 25.4, t1: 29.0, to: 'exportLow' },
+];
+const PROMPT = params.get('q') || 'a calm meditation app for night shift nurses';
+const cursorPath = [
+  // [t0, t1, target fn returning world point] ; null target = hide
+  { t0: 3.6, t1: 4.9, at: () => { const r = rect('.ask input'); return { x: r.x + 420, y: r.y + r.h / 2 + 6 }; }, show: 3.5 },
+  { t0: 7.3, t1: 8.0, at: () => { const r = rect('.ask .ink-btn'); return { x: r.x + r.w * 0.45, y: r.y + r.h * 0.55 }; } },
+  { t0: 8.6, t1: 9.4, at: () => { const r = rect('.ask .ink-btn'); return { x: r.x + r.w * 0.6, y: r.b + 140 }; } },
+  { t0: 15.6, t1: 16.6, at: () => { const r = rect('.seg button[role=radio]:last-child'); return { x: r.x + r.w * 0.55, y: r.y + r.h * 0.6 }; } },
+  { t0: 20.0, t1: 21.2, at: () => { const r = rect('.send'); return { x: r.x + r.w * 0.5, y: r.y + r.h * 0.58 }; } },
+  { t0: 22.6, t1: 23.4, at: () => { const r = rect('.send'); return { x: r.x + r.w * 0.62, y: r.b + 120 }; }, hide: 23.6 },
+];
+const cues = [
+  { t: 5.0, run: () => { const i = $('.ask input'); i.focus(); i.select(); press(); } },
+  ...Array.from(PROMPT).map((_, k) => ({ t: 5.35 + k * 0.042, run: () => setValue(PROMPT.slice(0, k + 1)) })),
+  { t: 8.05, run: () => { press(); $('.ask .ink-btn').click(); } },
+  { t: 16.8, run: () => { press(); $('.seg button[role=radio]:last-child').click(); document.body.classList.add('dark'); } },
+  { t: 21.4, run: () => { press(); $('.send').click(); } },
+  { t: 24.2, run: () => { const t = [...frame.contentDocument.querySelectorAll('.tab')][0]; t && t.click(); } },
+];
+const END = { fadeIn: 29.4, fadeDur: 0.7, total: 32.4 };
+
+function setValue(v) {
+  const i = $('.ask input');
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v);
+  i.dispatchEvent(new Event('input', { bubbles: true }));
+}
+let pressAt = -1;
+function press() { pressAt = vtNow; }
+
+let cam = null;
+let camMove = null; // { from, to, t0, t1 }
+let cur = { x: 0, y: 0, visible: false };
+let curMove = null;
+let vtNow = 0;
+const done = new Set();
+
+function camAt(t) {
+  for (const m of moves) {
+    if (t >= m.t0 && !m._started) {
+      m._started = true;
+      const to = SHOTS[m.to]();
+      if (!cam || m.t1 === m.t0) { cam = to; camMove = null; }
+      else camMove = { from: { ...cam }, to, t0: m.t0, t1: m.t1 };
+    }
+  }
+  if (camMove) {
+    const k = ease(clamp01((t - camMove.t0) / (camMove.t1 - camMove.t0)));
+    cam = { x: camMove.from.x + (camMove.to.x - camMove.from.x) * k, y: camMove.from.y + (camMove.to.y - camMove.from.y) * k, w: camMove.from.w + (camMove.to.w - camMove.from.w) * k };
+    if (k >= 1) camMove = null;
+  }
+  return cam;
+}
+
+function cursorAt(t) {
+  for (const p of cursorPath) {
+    if (p.show !== undefined && t >= p.show && !p._shown) { p._shown = true; const a = p.at(); cur = { x: a.x + 260, y: a.y + 190, visible: true }; }
+    if (t >= p.t0 && !p._started) { p._started = true; curMove = { from: { x: cur.x, y: cur.y }, to: p.at(), t0: p.t0, t1: p.t1 }; }
+    if (p.hide !== undefined && t >= p.hide) cur.visible = false;
+  }
+  if (curMove) {
+    const k = ease(clamp01((t - curMove.t0) / (curMove.t1 - curMove.t0)));
+    // A gentle arc: lift the midpoint so paths aren't ruler-straight.
+    const arc = Math.sin(Math.PI * k) * Math.min(40, Math.hypot(curMove.to.x - curMove.from.x, curMove.to.y - curMove.from.y) * 0.08);
+    cur.x = curMove.from.x + (curMove.to.x - curMove.from.x) * k;
+    cur.y = curMove.from.y + (curMove.to.y - curMove.from.y) * k - arc;
+    if (k >= 1) curMove = null;
+  }
+  return cur;
+}
+
+window.__film = {
+  fps: FPS,
+  total: END.total,
+  ready: async () => {
+    await new Promise((r) => (frame.contentDocument?.readyState === 'complete' && $('.strip') ? r() : frame.addEventListener('load', r, { once: true })));
+    await frame.contentDocument.fonts.ready;
+    await document.fonts.ready;
+    const h = frame.contentDocument.documentElement.scrollHeight;
+    frame.style.height = Math.max(h, 1200) + 'px';
+    return h;
+  },
+  // Step 1: advance time, run due cues (state changes happen here).
+  tick(vt) {
+    vtNow = vt;
+    const t = vt / 1000;
+    frame.contentWindow.__vclock.advance(vt);
+    window.__vclock.advance(vt);
+    cues.forEach((c, i) => { if (t >= c.t && !done.has(i)) { done.add(i); c.run(); } });
+  },
+  // Step 2 (after React commits): seek animations, place camera and cursor.
+  paint(vt) {
+    const t = vt / 1000;
+    frame.contentWindow.__vclock.stepAnimations();
+    window.__vclock.stepAnimations();
+    const c = camAt(t);
+    const s = W / c.w;
+    document.getElementById('world').style.transform = `scale(${s}) translate(${-c.x}px, ${-c.y}px)`;
+    const p = cursorAt(t);
+    const el = document.getElementById('cursor');
+    const pressK = pressAt >= 0 ? clamp01((vt - pressAt) / 160) : 1;
+    const sc = 1 - 0.14 * Math.sin(Math.PI * pressK);
+    el.style.opacity = p.visible ? '1' : '0';
+    el.style.transform = `translate(${(p.x - c.x) * s - 4}px, ${(p.y - c.y) * s - 3}px) scale(${sc})`;
+    document.getElementById('end').style.opacity = String(clamp01((t - END.fadeIn) / END.fadeDur));
+    return { cam: c, scale: s };
+  },
+};
+</script>
+</body>
+</html>

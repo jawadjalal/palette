@@ -20,3 +20,11 @@ export async function streamPalette(q: string, v: number, on: (e: WireEvent) => 
   }
   if (buf.trim()) on(JSON.parse(buf) as WireEvent);
 }
+
+let lastWarm = 0;
+/** Wake the function (and its Morph connection) ahead of the first palette. Cheap: no model call. */
+export function warm(): void {
+  if (Date.now() - lastWarm < 45_000) return;
+  lastWarm = Date.now();
+  void fetch('/api/palette?warm=1', { cache: 'no-store' }).catch(() => undefined);
+}
