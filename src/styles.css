@@ -494,6 +494,15 @@ button {
     flex-wrap: wrap;
     gap: 14px 20px;
   }
+  .tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab,
+  .copy {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
   .pair {
     grid-template-columns: 52px minmax(0, 1fr) 70px;
   }

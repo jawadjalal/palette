@@ -4,7 +4,7 @@
 
 Live: **https://palette-for-agents.vercel.app**
 
-![Palette](docs/still-hero.png)
+![Palette](docs/still-palette.png)
 
 - **One field.** "a calm meditation app for night shift nurses".
 - **A palette presented like a designer presents one.** Five numbered, named colours, set the way Kyle Anthony sets his strips. Each strip's width is its proportion of use (ground 56%, supports 16% and 10%, ink 12%, accent 6%), not five equal swatches.
