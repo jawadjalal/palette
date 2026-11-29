@@ -18,7 +18,7 @@ const items = [
     type: 'registry:lib',
     title: 'Palette engine',
     description: 'OKLCH maths, gamut mapping, WCAG contrast fixing, light and dark themes, and exports (agent prompt, CSS, Tailwind v4, JSON tokens). No dependencies.',
-    files: ['space', 'palette', 'export'].map((f) => ({ path: `src/color/${f}.ts`, type: 'registry:lib', target: `lib/palette/${f}.ts` })),
+    files: ['space', 'palette', 'export', 'ramp', 'brand-export'].map((f) => ({ path: `src/color/${f}.ts`, type: 'registry:lib', target: `lib/palette/${f}.ts` })),
   },
 ];
 

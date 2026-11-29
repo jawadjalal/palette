@@ -73,93 +73,120 @@ const VARS = [
   'ground', 'surface', 'ink', 'ink-muted', 'line', 'accent', 'accent-ink', 'accent-text', 'support', 'support-ink', 'support-2', 'support-2-ink',
 ] as const;
 
-export function PalettePreview({ theme, name, mood = '', shares = [56, 16, 10, 6, 12], className }: PalettePreviewProps): ReactElement {
-  const style = Object.fromEntries(VARS.map((v) => [`--pp-${v}`, theme[v]])) as CSSProperties;
-  const words = name.trim().split(/\s+/);
-  const bars = [38, 52, 44, 70, 58, 86, 64, 92, 74];
+export function paletteVars(theme: PaletteTokens): CSSProperties {
+  return Object.fromEntries(VARS.map((v) => [`--pp-${v}`, theme[v]])) as CSSProperties;
+}
+
+/** The stylesheet the pieces need; React 19 hoists and dedupes it. */
+export function PaletteStyles(): ReactElement {
   return (
-    <div className={`pp${className ? ` ${className}` : ''}`} style={style}>
-      <style href="palette-preview" precedence="default">
-        {CSS}
-      </style>
-      <div className="pp-app" role="group" aria-label={`${name} applied to an app screen`}>
-        <div className="pp-nav">
-          <span className="pp-word" style={{ color: 'var(--pp-ink)', fontSize: 15 }}>
-            {words[0]}
-          </span>
-          <span>Today</span>
-          <span>Library</span>
-          <span className="pp-sp" />
-          <span>Sam</span>
+    <style href="palette-preview" precedence="default">
+      {CSS}
+    </style>
+  );
+}
+
+const BARS = [38, 52, 44, 70, 58, 86, 64, 92, 74];
+
+/** The app screen on its own (set the --pp-* variables on a parent, or pass `theme`). */
+export function PreviewApp({ theme, name, mood = '' }: Pick<PalettePreviewProps, 'theme' | 'name' | 'mood'>): ReactElement {
+  const words = name.trim().split(/\s+/);
+  const bars = BARS;
+  return (
+    <div className="pp-app" style={paletteVars(theme)} role="group" aria-label={`${name} applied to an app screen`}>
+      <div className="pp-nav">
+        <span className="pp-word" style={{ color: 'var(--pp-ink)', fontSize: 15 }}>
+          {words[0]}
+        </span>
+        <span>Today</span>
+        <span>Library</span>
+        <span className="pp-sp" />
+        <span>Sam</span>
+      </div>
+      <div className="pp-body">
+        <div>
+          <h3 className="pp-h">{name}</h3>
+          <p className="pp-p">{mood || 'A palette applied to a real screen.'}</p>
+          <div className="pp-row">
+            <button className="pp-btn" type="button" tabIndex={-1}>
+              Get started
+            </button>
+            <span className="pp-link">See how it works</span>
+          </div>
+          <div className="pp-field">Search your library</div>
         </div>
-        <div className="pp-body">
-          <div>
-            <h3 className="pp-h">{name}</h3>
-            <p className="pp-p">{mood || 'A palette applied to a real screen.'}</p>
-            <div className="pp-row">
-              <button className="pp-btn" type="button" tabIndex={-1}>
-                Get started
-              </button>
-              <span className="pp-link">See how it works</span>
-            </div>
-            <div className="pp-field">Search your library</div>
+        <div className="pp-card">
+          <div className="pp-card-h">
+            <b>This week</b>
+            <span>+12%</span>
           </div>
-          <div className="pp-card">
-            <div className="pp-card-h">
-              <b>This week</b>
-              <span>+12%</span>
-            </div>
-            <div className="pp-num">2,481</div>
-            <div className="pp-bars" aria-hidden>
-              {bars.map((h, i) => (
-                <i key={i} style={{ height: `${h}%` }} />
-              ))}
-            </div>
-            <div className="pp-tags">
-              <span className="pp-tag">Focus</span>
-              <span className="pp-tag two">Evening</span>
-              <span className="pp-tag">Saved</span>
-            </div>
-          </div>
-          <div className="pp-list">
-            {[
-              ['Morning set', '12 min', 'Focus', ''],
-              ['Long exhale', '8 min', 'Evening', ' two'],
-              ['Before the shift', '20 min', 'Saved', ''],
-            ].map(([t, m, tag, cls]) => (
-              <div className="pp-item" key={t}>
-                <b style={{ fontWeight: 550 }}>{t}</b>
-                <span>{m}</span>
-                <i className={`pp-tag${cls}`} style={{ fontStyle: 'normal' }}>
-                  {tag}
-                </i>
-              </div>
+          <div className="pp-num">2,481</div>
+          <div className="pp-bars" aria-hidden>
+            {bars.map((h, i) => (
+              <i key={i} style={{ height: `${h}%` }} />
             ))}
           </div>
+          <div className="pp-tags">
+            <span className="pp-tag">Focus</span>
+            <span className="pp-tag two">Evening</span>
+            <span className="pp-tag">Saved</span>
+          </div>
         </div>
-      </div>
-      <div className="pp-poster" role="img" aria-label={`${name} poster: ${mood}`}>
-        <h3>
-          {words.map((w, i) => (
-            <span key={i} style={{ display: 'block' }}>
-              {w}
-            </span>
+        <div className="pp-list">
+          {[
+            ['Morning set', '12 min', 'Focus', ''],
+            ['Long exhale', '8 min', 'Evening', ' two'],
+            ['Before the shift', '20 min', 'Saved', ''],
+          ].map(([t, m, tag, cls]) => (
+            <div className="pp-item" key={t}>
+              <b style={{ fontWeight: 550 }}>{t}</b>
+              <span>{m}</span>
+              <i className={`pp-tag${cls}`} style={{ fontStyle: 'normal' }}>
+                {tag}
+              </i>
+            </div>
           ))}
-        </h3>
-        <svg className="pp-art" viewBox="0 0 100 100" aria-hidden>
-          <circle cx="50" cy="50" r="50" fill="var(--pp-support)" />
-          <circle cx="36" cy="64" r="30" fill="var(--pp-support-2)" />
-          <rect x="62" y="16" width="14" height="14" fill="var(--pp-accent)" />
-        </svg>
-        <div className="pp-foot">
-          <div className="pp-mood">{mood}</div>
-          <div className="pp-prop" aria-hidden>
-            {(['ground', 'support', 'support-2', 'accent', 'ink'] as const).map((k, i) => (
-              <i key={k} style={{ flex: shares[i], background: `var(--pp-${k})` }} />
-            ))}
-          </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The poster on its own. */
+export function PreviewPoster({ theme, name, mood = '', shares = [56, 16, 10, 6, 12] }: Pick<PalettePreviewProps, 'theme' | 'name' | 'mood' | 'shares'>): ReactElement {
+  const words = name.trim().split(/\s+/);
+  return (
+    <div className="pp-poster" style={paletteVars(theme)} role="img" aria-label={`${name} poster: ${mood}`}>
+      <h3>
+        {words.map((w, i) => (
+          <span key={i} style={{ display: 'block' }}>
+            {w}
+          </span>
+        ))}
+      </h3>
+      <svg className="pp-art" viewBox="0 0 100 100" aria-hidden>
+        <circle cx="50" cy="50" r="50" fill="var(--pp-support)" />
+        <circle cx="36" cy="64" r="30" fill="var(--pp-support-2)" />
+        <rect x="62" y="16" width="14" height="14" fill="var(--pp-accent)" />
+      </svg>
+      <div className="pp-foot">
+        <div className="pp-mood">{mood}</div>
+        <div className="pp-prop" aria-hidden>
+          {(['ground', 'support', 'support-2', 'accent', 'ink'] as const).map((k, i) => (
+            <i key={k} style={{ flex: shares[i], background: `var(--pp-${k})` }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function PalettePreview({ theme, name, mood = '', shares = [56, 16, 10, 6, 12], className }: PalettePreviewProps): ReactElement {
+  return (
+    <div className={`pp${className ? ` ${className}` : ''}`} style={paletteVars(theme)}>
+      <PaletteStyles />
+      <PreviewApp theme={theme} name={name} mood={mood} />
+      <PreviewPoster theme={theme} name={name} mood={mood} shares={shares} />
     </div>
   );
 }

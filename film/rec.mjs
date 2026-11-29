@@ -1,33 +1,34 @@
 // Renders the film frame by frame: virtual clock, one screenshot per frame, piped into ffmpeg.
 // Usage (on the render box, with dist/ and film/ served at BASE):
-//   node film/rec.mjs <out.mp4> [--from=s] [--to=s] [--stills=s1,s2]
+//   CHROMIUM=/usr/bin/chromium node film/rec.mjs <out.mp4> [--from=s] [--to=s] [--stills=s1,s2]
+// film.html must be served next to the app (copy it into dist/ before `vite preview`).
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { chromium } from 'playwright';
-import ffmpegPath from 'ffmpeg-static';
+import { chromium } from '@playwright/test';
+
+const ffmpegPath = process.env.FFMPEG ?? 'ffmpeg';
 
 const out = process.argv[2] ?? 'palette-film.mp4';
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) ?? `=${d}`).split('=')[1];
 const BASE = process.env.BASE ?? 'http://127.0.0.1:4173';
 const run = JSON.parse(readFileSync(new URL('./run.json', import.meta.url), 'utf8'));
 const clock = readFileSync(new URL('./clock.js', import.meta.url), 'utf8').trim().replace(/;\s*$/, '');
-const share = process.env.SHARE ?? '';
 
-const browser = await chromium.launch({ args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--hide-scrollbars'] });
+const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--hide-scrollbars'] });
 const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, colorScheme: 'light', reducedMotion: 'no-preference' });
 await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
 await ctx.addInitScript(`(${clock})(${JSON.stringify(run)})`);
 const page = await ctx.newPage();
 page.on('console', (m) => m.type() === 'error' && console.error('page:', m.text()));
 page.on('pageerror', (e) => console.error('pageerror:', e.message));
-await page.goto(`${BASE}/film.html?p=${share}&q=${encodeURIComponent(run.prompt)}`);
-await page.waitForFunction(() => document.getElementById('app').contentDocument?.querySelector('.strip .col'), null, { timeout: 30000, polling: 100 });
+await page.goto(`${BASE}/film.html?q=${encodeURIComponent(run.prompt)}`);
+await page.waitForFunction(() => document.getElementById('app').contentDocument?.querySelector('.sc-col'), null, { timeout: 30000, polling: 100 });
 const docH = await page.evaluate(() => window.__film.ready());
 console.log('app height', docH);
 
 const fps = 30;
 const total = await page.evaluate(() => window.__film.total);
-const from = Number(arg('from', 0));
+const from = Number(arg('from', await page.evaluate(() => window.__film.from ?? 0)));
 const to = Math.min(total, Number(arg('to', total)));
 const stills = new Set(String(arg('stills', '')).split(',').filter(Boolean).map((s) => Math.round(Number(s) * fps)));
 

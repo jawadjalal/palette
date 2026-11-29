@@ -1,10 +1,12 @@
 /**
- * GET /api/palette?q=<what you're making>&v=<variant>
- * Streams NDJSON: meta, five colours as the model writes them, then `done` with the seed.
+ * GET /api/palette?q=<brand, URL or what you're making>&c=<hexes sampled from a photo>&v=<variant>
+ * Streams NDJSON: what was read from the site, each named colour as the model writes it, the name
+ * and mood, then `done` with the seed.
  * One small Morph call per new prompt; repeats come from the in-memory cache or the CDN.
  */
-import { LineParser, MODEL, SYSTEM_PROMPT, type ModelEvent, type WireEvent, normalizePrompt, seedFromEvents } from '../src/model/protocol.js';
-import { normalizeSeed } from '../src/color/palette.js';
+import { LineParser, MODEL, SYSTEM_PROMPT, type ModelEvent, type WireEvent, asUrl, normalizePrompt, seedFromEvents } from '../src/model/protocol.js';
+import { normalizeBrand } from '../src/color/ramp.js';
+import { readSite } from '../src/server/site.js';
 import { allow } from '../src/server/rate.js';
 
 export const config = { maxDuration: 20 };
@@ -42,12 +44,17 @@ export async function GET(request: Request): Promise<Response> {
     }
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
   }
-  const q = (url.searchParams.get('q') ?? '').slice(0, 200);
+  const q = (url.searchParams.get('q') ?? '').slice(0, 300);
   const v = Math.max(0, Math.min(99, Number(url.searchParams.get('v') ?? '0') || 0));
+  const photo = (url.searchParams.get('c') ?? '')
+    .split(',')
+    .map((h) => h.trim().replace('#', '').toUpperCase())
+    .filter((h) => /^[0-9A-F]{6}$/.test(h))
+    .slice(0, 8);
   const norm = normalizePrompt(q);
-  if (norm.length < 3) return json(400, { t: 'error', message: 'Say a few words about what you are making.' });
+  if (norm.length < 2 && !photo.length) return json(400, { t: 'error', message: 'Type a brand, a URL or what you are making.' });
 
-  const key = `${norm}|${v}`;
+  const key = `${norm}|${photo.join(',')}|${v}`;
   const hit = cache.get(key);
   if (hit) {
     const body = hit.map((e) => (e.t === 'done' ? { ...e, cached: true, ms: Date.now() - t0 } : e));
@@ -59,6 +66,18 @@ export async function GET(request: Request): Promise<Response> {
 
   const apiKey = process.env.MORPH_API_KEY;
   if (!apiKey) return json(500, { t: 'error', message: 'The server has no model key.' });
+
+  // A URL: read the site first, so the palette is built around the colours it really uses.
+  const site = asUrl(q);
+  const read = site ? await readSite(site) : null;
+  const brief = [
+    site ? `The brand's website: ${site.hostname}${read ? `\nTitle: ${read.title}\nAbout: ${read.description || '(none)'}\nColours found on the site, most used first: ${read.colors.join(' ') || '(none)'}` : ' (could not be read; go by the name)'}` : q,
+    photo.length ? `Colours sampled from their photo, most present first: ${photo.map((h) => `#${h}`).join(' ')}` : '',
+    v ? `(Variation ${v}: take a different direction from the obvious one.)` : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  const sourceEvent: WireEvent | null = read ? { t: 'source', kind: 'site', title: read.title, colors: read.colors } : null;
 
   let upstream: Response;
   try {
@@ -72,11 +91,11 @@ export async function GET(request: Request): Promise<Response> {
         // Reasoning off: first token in ~0.4 s instead of ~2.3 s, and ~90 output tokens instead of ~350.
         reasoning: { enabled: false },
         chat_template_kwargs: { thinking: false, enable_thinking: false },
-        max_tokens: 220,
+        max_tokens: 900,
         temperature: v === 0 ? 0.8 : 1.0,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: v === 0 ? q : `${q}\n\n(Variation ${v}: take a different direction from the obvious one.)` },
+          { role: 'user', content: brief },
         ],
       }),
       signal: AbortSignal.timeout(15000),
@@ -95,10 +114,11 @@ export async function GET(request: Request): Promise<Response> {
         events.push(e);
         controller.enqueue(line(e));
       };
+      if (sourceEvent) send(sourceEvent);
       const parser = new LineParser((e) => {
         modelEvents.push(e);
         if (e.t === 'meta') send({ t: 'meta', ...(e.name ? { name: e.name } : {}), ...(e.mood ? { mood: e.mood } : {}) });
-        else if (e.role && e.hex) send({ t: 'color', role: e.role, name: e.name ?? '', hex: e.hex });
+        else if (e.hex) send({ t: 'color', name: e.name ?? '', hex: e.hex });
       });
       let usage: { in: number; out: number } | undefined;
       let first = 0;
@@ -133,11 +153,11 @@ export async function GET(request: Request): Promise<Response> {
           }
         }
         parser.end();
-        const seed = normalizeSeed(seedFromEvents(modelEvents));
+        const seed = normalizeBrand(seedFromEvents(modelEvents));
         const ms = Date.now() - t0;
         send({ t: 'done', seed, cached: false, ms, ...(usage ? { usage } : {}) });
         console.log(JSON.stringify({ palette: norm.slice(0, 60), v, ms, first, usage, colors: modelEvents.filter((e) => e.t === 'color').length }));
-        if (modelEvents.filter((e) => e.t === 'color').length >= 5) remember(key, events);
+        if (seed.colors.length >= 6) remember(key, events);
       } catch {
         send({ t: 'error', message: 'The model stopped halfway. Try again.' });
       } finally {

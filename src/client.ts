@@ -1,8 +1,9 @@
 /** Streams /api/palette and hands each event to the page as it lands. */
 import type { WireEvent } from './model/protocol';
 
-export async function streamPalette(q: string, v: number, on: (e: WireEvent) => void, signal?: AbortSignal): Promise<void> {
-  const res = await fetch(`/api/palette?q=${encodeURIComponent(q)}${v ? `&v=${v}` : ''}`, signal ? { signal } : {});
+export async function streamPalette(q: string, v: number, on: (e: WireEvent) => void, signal?: AbortSignal, photo: string[] = []): Promise<void> {
+  const c = photo.length ? `&c=${photo.map((h) => h.replace('#', '')).join(',')}` : '';
+  const res = await fetch(`/api/palette?q=${encodeURIComponent(q)}${v ? `&v=${v}` : ''}${c}`, signal ? { signal } : {});
   if (!res.body) throw new Error(`No response (${res.status})`);
   const reader = res.body.getReader();
   const dec = new TextDecoder();

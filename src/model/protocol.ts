@@ -1,60 +1,67 @@
 /**
- * The one model call. The model answers in seven short lines (cheaper and easier to stream than
- * JSON); `LineParser` turns the token stream into events as each line completes, so the first
- * colour reaches the page while the rest are still being written.
+ * The one model call. The model answers in short lines (cheaper and easier to stream than JSON):
+ * one line per named colour, then a name and a mood. `LineParser` turns the token stream into
+ * events as each line completes, so the first colour reaches the page while the rest are written.
  */
-import type { Role, Seed } from '../color/palette.js';
+import type { BrandSeed } from '../color/ramp.js';
 
 export const MODEL = 'morph-dsv41flash-1017';
 
-export const SYSTEM_PROMPT = `You are a brand colourist with a strong point of view, in the tradition of Kyle Anthony Miller and Pentagram. Someone tells you what they are making. You choose its palette.
+export const SYSTEM_PROMPT = `You are a brand colourist with a strong point of view, in the tradition of Kyle Anthony Miller and Pentagram. Someone gives you a brand, a website, colours sampled from a photo, or what they are making. You build its colour system.
 
-Answer in exactly these 7 lines and nothing else:
-ground: <Word> #RRGGBB
-ink: <Word> #RRGGBB
-accent: <Word> #RRGGBB
-support: <Word> #RRGGBB
-support: <Word> #RRGGBB
-name: <two words at most>
-mood: <one sentence, under 16 words, about the light, material or feeling the colours come from>
+Answer with 9 colour lines (between 6 and 12 if the brief clearly needs fewer or more), then two lines, and nothing else:
+<Name> #RRGGBB
+...
+name: <the brand or palette name, two words at most>
+mood: <one sentence, under 18 words, about the materials, light and place the colours come from>
 
-Roles:
-- ground covers most of the surface. Decide light or dark from the brief.
-- ink is for text on the ground. Strong contrast with ground.
-- accent is rare: only the primary action. Vivid, and clearly apart from ground and ink.
-- support colours are secondary fills (tags, panels, charts, illustration). They harmonise with the accent but are quieter or deeper.
+What a good set looks like (a defence-tech brand, Arklink):
+Paper #F2F0EB
+Glass #CDD8D6
+Stone #9A958A
+Sodium #F28C28
+Lichen #7B968D
+Patina #345E50
+Moss #2A423B
+Graphite #1E2022
+Carbon #121314
 
-Taste:
-- Draw the colours from the subject's own world: its materials, light, place, era, tools.
-- Commit to an idea. Five colours that tell one story, like a temperature ramp or a time of day.
-- Avoid the default software look: no indigo or violet #6366F1-style primaries, no teal on navy, no purple-pink gradients, unless the brief truly calls for them.
-- The accent is the one colour people remember. Find it in the subject's world (a tool, a material, a signal, a plant, a uniform). Orange-red is the most overused accent: use it only when the subject owns it.
-- Grounds are rarely pure white or black: give them a slight temperature. Grounds may also be a colour (deep green, ochre, ink blue) when the brief is bold.
-- <Word> is one evocative word for the colour, specific to this brief, like ORIGIN, PHOTON, FLUX, EMBER. Avoid stock words (Signal, Slate, Chalk, Graphite) unless nothing else fits.`;
+Rules:
+- The Arklink set only shows the shape of a good answer. Never reuse its names or values: build from this brief's own world.
+- Every <Name> is one word from the brand's own world: its materials, tools, places, light, era. Specific and evocative, never generic (no Primary, Accent, Blue, Dark).
+- The set runs from a near-white neutral to a near-black, with real colours between: two or three neutrals at different depths, one vivid signature colour, and a family of quieter colours that belong with it.
+- Spread the lightness: the colours should step from light to dark, not cluster.
+- Neutrals carry a slight temperature; avoid pure #FFFFFF and #000000.
+- If colours were found on the brand's site or photo, build around them: keep the signature colour recognisable.
+- Avoid the default software look (indigo #6366F1, teal on navy, purple-pink) unless the brand really owns it. Orange-red is overused: only when the brand owns it.`;
 
 export interface ModelEvent {
   t: 'meta' | 'color';
   name?: string;
   mood?: string;
-  role?: Role;
   hex?: string;
 }
 
-const LINE = /^\s*(name|mood|ground|ink|accent|support)\s*[:\-–]\s*(.+?)\s*$/i;
-const COLOR = /^(.*?)[\s:,(]*#([0-9a-f]{6}|[0-9a-f]{3})\b/i;
+const META = /^\s*(name|mood)\s*[:\-–]\s*(.+?)\s*$/i;
+const COLOR = /^\s*(?:\d+[.)]\s*)?(?:([a-z][a-z ]{0,20}?)\s*:\s*)?([^#:]*?)[\s:,\-–(]*#([0-9a-f]{6})\b/i;
+const ROLE_WORD = /^(ground|ink|accent|support|signal|colou?r|primary|secondary|neutral)\s*\d*$/i;
 
 /** Parse one line of the model's answer. */
 export function parseLine(line: string): ModelEvent | null {
-  const m = LINE.exec(line.replace(/[*_`]/g, ''));
-  if (!m || !m[1] || !m[2]) return null;
-  const key = m[1].toLowerCase();
-  const value = m[2].trim();
-  if (key === 'name') return { t: 'meta', name: value.replace(/^["']|["']$/g, '').slice(0, 32) };
-  if (key === 'mood') return { t: 'meta', mood: value.replace(/^["']|["']$/g, '').slice(0, 140) };
-  const c = COLOR.exec(value);
-  if (!c || c[2] === undefined) return null;
-  const word = (c[1] ?? '').replace(/["']/g, '').trim().split(/\s+/)[0] ?? '';
-  return { t: 'color', role: key as Role, name: word.slice(0, 18), hex: `#${c[2].toUpperCase()}` };
+  const text = line.replace(/[*_`]/g, '');
+  const m = META.exec(text);
+  if (m && m[1] && m[2]) {
+    const v = m[2].replace(/^["']|["']$/g, '');
+    return m[1].toLowerCase() === 'name' ? { t: 'meta', name: v.slice(0, 32) } : { t: 'meta', mood: v.slice(0, 160) };
+  }
+  const c = COLOR.exec(text);
+  if (!c || c[3] === undefined) return null;
+  // "accent: Beacon #E8A33D" names the colour after the label; "Moss: #2A423B" names it in the label.
+  const label = (c[1] ?? '').trim();
+  const after = (c[2] ?? '').replace(/["']/g, '').trim();
+  const raw = after || (ROLE_WORD.test(label) ? '' : label);
+  const word = raw.split(/\s+/)[0] ?? '';
+  return { t: 'color', name: word.slice(0, 16), hex: `#${c[3].toUpperCase()}` };
 }
 
 /** Feed it text deltas; it calls back once per completed line. Call `end()` for the last line. */
@@ -78,15 +85,15 @@ export class LineParser {
   }
 }
 
-/** Fold events into a seed (the engine fills anything missing). */
-export function seedFromEvents(events: ModelEvent[]): Seed {
-  const seed: Seed = { name: '', mood: '', colors: [] };
+/** Fold events into a brand seed (the engine dedupes and caps at 12). */
+export function seedFromEvents(events: ModelEvent[]): BrandSeed {
+  const seed: BrandSeed = { name: '', mood: '', colors: [] };
   for (const e of events) {
     if (e.t === 'meta') {
       if (e.name) seed.name = e.name;
       if (e.mood) seed.mood = e.mood;
-    } else if (e.role && e.hex) {
-      seed.colors.push({ role: e.role, name: e.name ?? '', hex: e.hex });
+    } else if (e.hex) {
+      seed.colors.push({ name: e.name ?? '', hex: e.hex });
     }
   }
   return seed;
@@ -95,10 +102,23 @@ export function seedFromEvents(events: ModelEvent[]): Seed {
 /** Wire format from /api/palette: one JSON object per line. */
 export type WireEvent =
   | { t: 'meta'; name?: string; mood?: string }
-  | { t: 'color'; role: Role; name: string; hex: string }
-  | { t: 'done'; seed: Seed; cached: boolean; ms: number; usage?: { in: number; out: number } }
+  | { t: 'color'; name: string; hex: string }
+  | { t: 'source'; kind: 'site'; title: string; colors: string[] }
+  | { t: 'done'; seed: BrandSeed; cached: boolean; ms: number; usage?: { in: number; out: number } }
   | { t: 'error'; message: string };
 
 export function normalizePrompt(q: string): string {
-  return q.toLowerCase().replace(/\s+/g, ' ').replace(/[^\p{L}\p{N} ,.'&-]/gu, '').trim().slice(0, 200);
+  return q.toLowerCase().replace(/\s+/g, ' ').replace(/[^\p{L}\p{N} ,.'&#/:-]/gu, '').trim().slice(0, 300);
+}
+
+/** A bare domain or URL is a site to read. */
+export function asUrl(q: string): URL | null {
+  const t = q.trim();
+  if (/\s/.test(t) || !/\.[a-z]{2,}(\/|$)/i.test(t)) return null;
+  try {
+    const u = new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`);
+    return /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(u.hostname) || u.hostname.endsWith('.internal') ? null : u;
+  } catch {
+    return null;
+  }
 }

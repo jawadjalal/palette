@@ -1,40 +1,56 @@
 {
- "prompt": "a calm meditation app for night shift nurses",
- "recorded": "2026-11-29T15:36:43.742Z",
+ "prompt": "a jazz record label in 1960s Tokyo",
+ "recorded": "2026-11-29T22:29:47.531Z",
  "base": "https://palette-for-agents.vercel.app",
  "cache": "miss",
  "lines": [
   {
-   "at": 969,
-   "line": "{\"t\":\"color\",\"role\":\"ground\",\"name\":\"Dusk\",\"hex\":\"#1B2230\"}"
+   "at": 771,
+   "line": "{\"t\":\"color\",\"name\":\"Ricepaper\",\"hex\":\"#F1EBDE\"}"
   },
   {
-   "at": 1026,
-   "line": "{\"t\":\"color\",\"role\":\"ink\",\"name\":\"Linen\",\"hex\":\"#E8E3D9\"}"
+   "at": 823,
+   "line": "{\"t\":\"color\",\"name\":\"Shoji\",\"hex\":\"#D8CEBB\"}"
   },
   {
-   "at": 1091,
-   "line": "{\"t\":\"color\",\"role\":\"accent\",\"name\":\"Pulse\",\"hex\":\"#E9B44C\"}"
+   "at": 876,
+   "line": "{\"t\":\"color\",\"name\":\"Tatami\",\"hex\":\"#B3A382\"}"
   },
   {
-   "at": 1120,
-   "line": "{\"t\":\"color\",\"role\":\"support\",\"name\":\"Scrub\",\"hex\":\"#3E5A63\"}"
+   "at": 968,
+   "line": "{\"t\":\"color\",\"name\":\"Brass\",\"hex\":\"#C9A227\"}"
   },
   {
-   "at": 1164,
-   "line": "{\"t\":\"color\",\"role\":\"support\",\"name\":\"Vein\",\"hex\":\"#6B7F8C\"}"
+   "at": 970,
+   "line": "{\"t\":\"color\",\"name\":\"Inkstone\",\"hex\":\"#2E2A28\"}"
   },
   {
-   "at": 1203,
-   "line": "{\"t\":\"meta\",\"name\":\"Quiet Watch\"}"
+   "at": 984,
+   "line": "{\"t\":\"color\",\"name\":\"Vermilion\",\"hex\":\"#C33B2E\"}"
   },
   {
-   "at": 1353,
-   "line": "{\"t\":\"meta\",\"mood\":\"Dim break-room light on worn scrubs, a warm lamp before the world wakes.\"}"
+   "at": 1044,
+   "line": "{\"t\":\"color\",\"name\":\"Indigo\",\"hex\":\"#2B4A6F\"}"
   },
   {
-   "at": 1356,
-   "line": "{\"t\":\"done\",\"seed\":{\"name\":\"Quiet Watch\",\"mood\":\"Dim break-room light on worn scrubs, a warm lamp before the world wakes.\",\"colors\":[{\"role\":\"ground\",\"name\":\"Dusk\",\"hex\":\"#1B2230\"},{\"role\":\"ink\",\"name\":\"Linen\",\"hex\":\"#E8E3D9\"},{\"role\":\"accent\",\"name\":\"Pulse\",\"hex\":\"#E9B44C\"},{\"role\":\"support\",\"name\":\"Scrub\",\"hex\":\"#3E5A63\"},{\"role\":\"support\",\"name\":\"Vein\",\"hex\":\"#6B7F8C\"}]},\"cached\":false,\"ms\":902,\"usage\":{\"in\":460,\"out\":82}}"
+   "at": 1094,
+   "line": "{\"t\":\"color\",\"name\":\"Bamboo\",\"hex\":\"#6E7A4E\"}"
+  },
+  {
+   "at": 1134,
+   "line": "{\"t\":\"color\",\"name\":\"Lacquer\",\"hex\":\"#17140F\"}"
+  },
+  {
+   "at": 1167,
+   "line": "{\"t\":\"meta\",\"name\":\"Night Session\"}"
+  },
+  {
+   "at": 1385,
+   "line": "{\"t\":\"meta\",\"mood\":\"Smoke and tungsten over tatami, brass under the needle, a lamp-lit room after midnight.\"}"
+  },
+  {
+   "at": 1389,
+   "line": "{\"t\":\"done\",\"seed\":{\"name\":\"Night Session\",\"mood\":\"Smoke and tungsten over tatami, brass under the needle, a lamp-lit room after midnight.\",\"colors\":[{\"name\":\"Ricepaper\",\"hex\":\"#F1EBDE\"},{\"name\":\"Shoji\",\"hex\":\"#D8CEBB\"},{\"name\":\"Tatami\",\"hex\":\"#B3A382\"},{\"name\":\"Brass\",\"hex\":\"#C9A227\"},{\"name\":\"Inkstone\",\"hex\":\"#2E2A28\"},{\"name\":\"Vermilion\",\"hex\":\"#C33B2E\"},{\"name\":\"Indigo\",\"hex\":\"#2B4A6F\"},{\"name\":\"Bamboo\",\"hex\":\"#6E7A4E\"},{\"name\":\"Lacquer\",\"hex\":\"#17140F\"}]},\"cached\":false,\"ms\":1195,\"usage\":{\"in\":448,\"out\":111}}"
   }
  ]
 }

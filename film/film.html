@@ -3,21 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <title>Palette film</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..650&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap" />
 <style>
-  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--stage); }
-  :root { --stage: #e7e7e3; }
-  body { transition: background-color .5s cubic-bezier(.2,.8,.2,1); }
-  body.dark { --stage: #050505; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #fff; }
   #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-  #win { position: absolute; left: 0; top: 0; width: 1440px; border-radius: 16px; overflow: hidden;
-         box-shadow: 0 40px 120px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.06); background: #f1f1ee; }
-  body.dark #win { box-shadow: 0 40px 120px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.07); }
-  #win iframe { display: block; width: 1440px; height: 2600px; border: 0; }
+  /* The app runs wider than its 1440px page so the unrolled post row has room beside it. */
+  #win { position: absolute; left: 0; top: 0; width: 3200px; background: #fff; }
+  #win iframe { display: block; width: 3200px; height: 3600px; border: 0; }
   #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; opacity: 0; pointer-events: none; z-index: 5;
-            transform-origin: 4px 3px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
-  #end { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; z-index: 6;
-         font: 500 60px/1 'Instrument Sans', sans-serif; letter-spacing: -.02em; background: #0e0e0d; color: #ededE8; }
+            transform-origin: 4px 3px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.22)); }
+  #end { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 56px; opacity: 0; z-index: 6; background: #fff; color: #0e0f10; }
+  #end .url { font: 540 112px/1 'Geist', sans-serif; letter-spacing: -0.045em; }
+  #end .stairs { display: flex; align-items: flex-end; height: 190px; }
+  #end .stairs i { display: block; width: 46px; }
 </style>
 </head>
 <body>
@@ -25,64 +23,66 @@
 <svg id="cursor" viewBox="0 0 24 24" aria-hidden="true">
   <path d="M4 2.5v17.2l4.6-4.4 2.9 6.6 3-1.3-2.9-6.5h6.4Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
 </svg>
-<div id="end">palette-for-agents.vercel.app</div>
+<div id="end"><div class="stairs" id="stairs"></div><div class="url">palette-for-agents.vercel.app</div></div>
 <script>
-const FPS = 30;
-const W = 1920, H = 1080;
+const W = 1920, H = 1080, R = H / W;
 const params = new URLSearchParams(location.search);
 const frame = document.getElementById('app');
-frame.src = '/?film=1#p=' + (params.get('p') || '');
-const $ = (sel) => frame.contentDocument.querySelector(sel);
+frame.src = '/?film=1';
+const doc = () => frame.contentDocument;
+const $ = (sel) => doc().querySelector(sel);
 const rect = (sel) => { const r = $(sel).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; };
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (t) => Math.max(0, Math.min(1, t));
+// A shot that fits a box (with margin) into 16:9, centred on it.
+const fit = (b, m = 40, minW = 0) => { const w = Math.max(b.w + 2 * m, (b.h + 2 * m) / R, minW); return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - (w * R) / 2, w }; };
+const media = () => { const m = rect('.xp-media'); const cards = [...doc().querySelectorAll('.xp-card')]; const last = cards[cards.length - 1].getBoundingClientRect(); return { x: cards[0].getBoundingClientRect().left, y: m.y + 12, w: last.right - cards[0].getBoundingClientRect().left, h: last.bottom - m.y - 12 }; };
 
-// ---- Shots: regions of the world (the app window is 1440 wide at 0,0). h = w * 9/16.
+// ---- Shots: regions of the app (world = app coordinates). h = w * 9/16.
 const SHOTS = {
-  hero: () => { const s = rect('.strip'); const w = (s.h + 64) / 0.5625; return { x: s.r - w + 28, y: s.y - 32, w }; },
-  ask: () => { const a = rect('.ask'); return { x: -36, y: -40, w: 1120 }; },
-  // The whole palette with its name and mood, edge to edge.
-  strip: () => { const s = rect('.strip'); const m = rect('.meta p'); const y = s.y - 36; const w = (m.b + 30 - y) / 0.5625; return { x: s.x + s.w / 2 - w / 2, y, w }; },
-  // A slow push towards the name.
-  meta: () => { const s = rect('.strip'); const m = rect('.meta p'); const y0 = s.y - 36; const w0 = (m.b + 30 - y0) / 0.5625; const w = w0 * 0.9; return { x: s.x + s.w / 2 - w0 / 2, y: y0 + (w0 - w) * 0.5625, w }; },
-  applied: () => { const a = rect('.applied'); return { x: 62, y: a.y - 26, w: 1316 }; },
-  send: () => { const b = rect('.send'); return { x: b.x - 250, y: b.y - 250, w: 800 }; },
-  export: () => { const e = rect('.export'); return { x: 0, y: e.y - 36, w: 1040 }; },
-  exportLow: () => { const e = rect('.export'); return { x: 0, y: e.y + 150, w: 1040 }; },
+  hero: () => fit(rect('.stair-wrap .sc'), 36),
+  heroIn: () => { const s = fit(rect('.stair-wrap .sc'), 36); const w = s.w * 0.94; return { x: s.x + (s.w - w) / 2, y: s.y + (s.w - w) * R * 0.5, w }; },
+  ask: () => { const a = rect('.ask'); return { x: a.x - 60, y: a.y - 150, w: 1200 }; },
+  post: () => fit(rect('.xp'), 44),
+  postIn: () => fit(media(), 28),
+  pairs: () => fit(rect('.xp'), 44),
+  pairsL: () => { const m = media(); const w = 1080; return { x: m.x - 30, y: m.y + m.h / 2 - (w * R) / 2, w }; },
+  pairsR: () => { const m = media(); const w = 1080; return { x: m.x + m.w + 30 - w, y: m.y + m.h / 2 - (w * R) / 2, w }; },
 };
 
-// ---- Timeline (seconds)
+// ---- Timeline (seconds of app time; the film is cut from FROM, so frame 0 is mid-unfold)
+const FROM = 0.62;
 const moves = [
   { t0: 0, t1: 0, to: 'hero' },
-  { t0: 2.7, t1: 4.3, to: 'ask' },
-  { t0: 8.2, t1: 9.3, to: 'strip' },
-  { t0: 13.6, t1: 15.2, to: 'applied' },
-  { t0: 19.6, t1: 21.0, to: 'send' },
-  { t0: 23.4, t1: 25.0, to: 'export' },
-  { t0: 25.4, t1: 29.0, to: 'exportLow' },
+  { t0: 0.7, t1: 3.0, to: 'heroIn' },
+  { t0: 3.0, t1: 3.8, to: 'ask' },
+  { t0: 5.7, t1: 6.5, to: 'hero' },
+  { t0: 9.3, t1: 10.2, to: 'post' },
+  { t0: 10.4, t1: 12.0, to: 'postIn' },
+  { t0: 12.4, t1: 13.1, to: 'pairs' },
+  { t0: 13.9, t1: 14.5, to: 'pairsL' },
+  { t0: 14.5, t1: 16.6, to: 'pairsR' },
 ];
-const PROMPT = params.get('q') || 'a calm meditation app for night shift nurses';
+const PROMPT = params.get('q') || 'a jazz record label in 1960s Tokyo';
 const cursorPath = [
-  // [t0, t1, target fn returning world point] ; null target = hide
-  { t0: 3.6, t1: 4.9, at: () => { const r = rect('.ask input'); return { x: r.x + 420, y: r.y + r.h / 2 + 6 }; }, show: 3.5 },
-  { t0: 7.3, t1: 8.0, at: () => { const r = rect('.ask .ink-btn'); return { x: r.x + r.w * 0.45, y: r.y + r.h * 0.55 }; } },
-  { t0: 8.6, t1: 9.4, at: () => { const r = rect('.ask .ink-btn'); return { x: r.x + r.w * 0.6, y: r.b + 140 }; } },
-  { t0: 15.6, t1: 16.6, at: () => { const r = rect('.seg button[role=radio]:last-child'); return { x: r.x + r.w * 0.55, y: r.y + r.h * 0.6 }; } },
-  { t0: 20.0, t1: 21.2, at: () => { const r = rect('.send'); return { x: r.x + r.w * 0.5, y: r.y + r.h * 0.58 }; } },
-  { t0: 22.6, t1: 23.4, at: () => { const r = rect('.send'); return { x: r.x + r.w * 0.62, y: r.b + 120 }; }, hide: 23.6 },
+  { t0: 3.5, t1: 4.1, at: () => { const r = rect('.ask input:not([type=file])'); return { x: r.x + 520, y: r.y + r.h / 2 + 8 }; }, show: 3.4 },
+  { t0: 5.15, t1: 5.5, at: () => { const r = rect('.ask .ink-btn'); return { x: r.x + r.w * 0.45, y: r.y + r.h * 0.58 }; } },
+  { t0: 5.75, t1: 6.3, at: () => { const r = rect('.ask .ink-btn'); return { x: r.x + r.w * 0.7, y: r.b + 160 }; }, hide: 6.3 },
 ];
+const TYPE_AT = 4.2, TYPE_GAP = 0.026;
 const cues = [
-  { t: 5.0, run: () => { const i = $('.ask input'); i.focus({ preventScroll: true }); i.select(); press(); } },
-  ...Array.from(PROMPT).map((_, k) => ({ t: 5.35 + k * 0.042, run: () => setValue(PROMPT.slice(0, k + 1)) })),
-  { t: 8.05, run: () => { press(); $('.ask .ink-btn').click(); } },
-  { t: 16.8, run: () => { press(); $('.seg button[role=radio]:last-child').click(); document.body.classList.add('dark'); } },
-  { t: 21.4, run: () => { press(); $('.send').click(); } },
-  { t: 24.2, run: () => { const t = [...frame.contentDocument.querySelectorAll('.tab')][0]; t && t.click(); } },
+  { t: 4.12, run: () => { const i = $('.ask input:not([type=file])'); i.focus({ preventScroll: true }); i.select(); press(); } },
+  ...Array.from(PROMPT).map((_, k) => ({ t: TYPE_AT + k * TYPE_GAP, run: () => setValue(PROMPT.slice(0, k + 1)) })),
+  { t: 5.52, run: () => { press(); $('.ask .ink-btn').click(); } },
+  // Unroll the X row so every image shows at once (the zip holds all of them).
+  { t: 9.0, run: () => { $('.post-side').style.display = 'none'; for (const sel of ['.applied', '.export', '.foot']) $(sel).style.visibility = 'hidden'; $('.post').style.gridTemplateColumns = '1fr'; const x = $('.xp'); x.style.width = 'max-content'; x.style.maxWidth = 'none'; $('.post-preview').style.overflow = 'visible'; } },
+  { t: 12.3, run: () => { [...doc().querySelectorAll('.fmt')][1].click(); } },
+  { t: 16.7, run: () => { document.getElementById('stairs').innerHTML = [...doc().querySelectorAll('.stair-wrap .sc-block')].map((b, i, all) => `<i style="background:${getComputedStyle(b).backgroundColor};height:${190 - (i * 150) / Math.max(1, all.length - 1)}px"></i>`).join(''); } },
 ];
-const END = { fadeIn: 29.4, fadeDur: 0.7, total: 32.4 };
+const END = { fadeIn: 16.8, fadeDur: 0.5, total: 19.4 };
 
 function setValue(v) {
-  const i = $('.ask input');
+  const i = $('.ask input:not([type=file])');
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v);
   i.dispatchEvent(new Event('input', { bubbles: true }));
 }
@@ -90,7 +90,7 @@ let pressAt = -1;
 function press() { pressAt = vtNow; }
 
 let cam = null;
-let camMove = null; // { from, to, t0, t1 }
+let camMove = null;
 let cur = { x: 0, y: 0, visible: false };
 let curMove = null;
 let vtNow = 0;
@@ -121,7 +121,6 @@ function cursorAt(t) {
   }
   if (curMove) {
     const k = ease(clamp01((t - curMove.t0) / (curMove.t1 - curMove.t0)));
-    // A gentle arc: lift the midpoint so paths aren't ruler-straight.
     const arc = Math.sin(Math.PI * k) * Math.min(40, Math.hypot(curMove.to.x - curMove.from.x, curMove.to.y - curMove.from.y) * 0.08);
     cur.x = curMove.from.x + (curMove.to.x - curMove.from.x) * k;
     cur.y = curMove.from.y + (curMove.to.y - curMove.from.y) * k - arc;
@@ -131,17 +130,14 @@ function cursorAt(t) {
 }
 
 window.__film = {
-  fps: FPS,
   total: END.total,
+  from: FROM,
   ready: async () => {
-    await new Promise((r) => (frame.contentDocument?.readyState === 'complete' && $('.strip') ? r() : frame.addEventListener('load', r, { once: true })));
-    await frame.contentDocument.fonts.ready;
+    await new Promise((r) => (doc()?.readyState === 'complete' && $('.sc-col') ? r() : frame.addEventListener('load', r, { once: true })));
+    await doc().fonts.ready;
     await document.fonts.ready;
-    const h = frame.contentDocument.documentElement.scrollHeight;
-    frame.style.height = Math.max(h, 1200) + 'px';
-    return h;
+    return doc().documentElement.scrollHeight;
   },
-  // Step 1: advance time, run due cues (state changes happen here).
   tick(vt) {
     vtNow = vt;
     const t = vt / 1000;
@@ -149,10 +145,8 @@ window.__film = {
     window.__vclock.advance(vt);
     cues.forEach((c, i) => { if (t >= c.t && !done.has(i)) { done.add(i); c.run(); } });
   },
-  // Step 2 (after React commits): seek animations, place camera and cursor.
   paint(vt) {
     const t = vt / 1000;
-    // Focus and clicks can scroll either document; the camera is the only thing that moves.
     window.scrollTo(0, 0);
     document.documentElement.scrollLeft = document.documentElement.scrollTop = 0;
     document.body.scrollLeft = document.body.scrollTop = 0;
