@@ -20,9 +20,10 @@ async function mockApi(page: Page): Promise<{ calls: number }> {
   return seen;
 }
 
-const axe = (page: Page) => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
+// @axe-core/playwright types Page against its own playwright-core copy; the runtime object is the same.
+const axe = (page: Page) => new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
 
-test.use({ reducedMotion: 'reduce' });
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test('opens on a finished palette with proportional strips', async ({ page }) => {
   await mockApi(page);
