@@ -353,6 +353,10 @@ button {
   gap: 2px;
   border-bottom: 1px solid var(--line);
 }
+.tablist {
+  display: flex;
+  gap: 2px;
+}
 .tab {
   background: none;
   border: 0;
@@ -494,7 +498,8 @@ button {
     flex-wrap: wrap;
     gap: 14px 20px;
   }
-  .tabs {
+  .tabs,
+  .tablist {
     overflow-x: auto;
     scrollbar-width: none;
   }

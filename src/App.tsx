@@ -293,20 +293,32 @@ export function App(): ReactElement {
         </section>
 
         <section className="export">
-          <div className="tabs" role="tablist" aria-label="Export">
-            {(
-              [
-                ['prompt', 'agent prompt'],
-                ['css', 'css'],
-                ['tailwind', 'tailwind v4'],
-                ['json', 'json tokens'],
-                ['contrast', `contrast ${passing}/${palette.pairs.length}`],
-              ] as [Tab, string][]
-            ).map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} className="tab" type="button" onClick={() => setTab(id)}>
-                {label}
-              </button>
-            ))}
+          <div className="tabs">
+            <div className="tablist" role="tablist" aria-label="Export">
+              {(
+                [
+                  ['prompt', 'agent prompt'],
+                  ['css', 'css'],
+                  ['tailwind', 'tailwind v4'],
+                  ['json', 'json tokens'],
+                  ['contrast', `contrast ${passing}/${palette.pairs.length}`],
+                ] as [Tab, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  id={`tab-${id}`}
+                  role="tab"
+                  aria-selected={tab === id}
+                  aria-controls="export-panel"
+                  tabIndex={tab === id ? 0 : -1}
+                  className="tab"
+                  type="button"
+                  onClick={() => setTab(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             <span className="grow" />
             {tab !== 'contrast' && (
               <button className="quiet copy" type="button" onClick={() => void doCopy(tab, exportText[tab])}>
@@ -315,7 +327,9 @@ export function App(): ReactElement {
               </button>
             )}
           </div>
-          {tab === 'contrast' ? <Contrast palette={palette} /> : <pre className="code" tabIndex={0} aria-label={`${tab} export`}>{exportText[tab]}</pre>}
+          <div id="export-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0}>
+            {tab === 'contrast' ? <Contrast palette={palette} /> : <pre className="code">{exportText[tab]}</pre>}
+          </div>
         </section>
       </main>
 
