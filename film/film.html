@@ -41,10 +41,12 @@ const clamp01 = (t) => Math.max(0, Math.min(1, t));
 const SHOTS = {
   hero: () => { const s = rect('.strip'); const w = (s.h + 64) / 0.5625; return { x: s.r - w + 28, y: s.y - 32, w }; },
   ask: () => { const a = rect('.ask'); return { x: -36, y: -40, w: 1120 }; },
-  strip: () => { const s = rect('.strip'); return { x: 24, y: s.y - 104, w: 1290 }; },
-  meta: () => { const m = rect('.meta'); return { x: 8, y: m.y - 330, w: 1180 }; },
+  // The whole palette with its name and mood, edge to edge.
+  strip: () => { const s = rect('.strip'); const m = rect('.meta p'); const y = s.y - 36; const w = (m.b + 30 - y) / 0.5625; return { x: s.x + s.w / 2 - w / 2, y, w }; },
+  // A slow push towards the name.
+  meta: () => { const s = rect('.strip'); const m = rect('.meta p'); const y0 = s.y - 36; const w0 = (m.b + 30 - y0) / 0.5625; const w = w0 * 0.9; return { x: s.x + s.w / 2 - w0 / 2, y: y0 + (w0 - w) * 0.5625, w }; },
   applied: () => { const a = rect('.applied'); return { x: 62, y: a.y - 26, w: 1316 }; },
-  send: () => { const b = rect('.send'); return { x: b.r - 960, y: b.y - 330, w: 1000 }; },
+  send: () => { const b = rect('.send'); return { x: b.x - 250, y: b.y - 250, w: 800 }; },
   export: () => { const e = rect('.export'); return { x: 0, y: e.y - 36, w: 1040 }; },
   exportLow: () => { const e = rect('.export'); return { x: 0, y: e.y + 150, w: 1040 }; },
 };
@@ -54,7 +56,7 @@ const moves = [
   { t0: 0, t1: 0, to: 'hero' },
   { t0: 2.7, t1: 4.3, to: 'ask' },
   { t0: 8.2, t1: 9.3, to: 'strip' },
-  { t0: 10.9, t1: 12.0, to: 'meta' },
+  { t0: 10.2, t1: 13.4, to: 'meta' },
   { t0: 13.6, t1: 15.2, to: 'applied' },
   { t0: 19.6, t1: 21.0, to: 'send' },
   { t0: 23.4, t1: 25.0, to: 'export' },
@@ -71,7 +73,7 @@ const cursorPath = [
   { t0: 22.6, t1: 23.4, at: () => { const r = rect('.send'); return { x: r.x + r.w * 0.62, y: r.b + 120 }; }, hide: 23.6 },
 ];
 const cues = [
-  { t: 5.0, run: () => { const i = $('.ask input'); i.focus(); i.select(); press(); } },
+  { t: 5.0, run: () => { const i = $('.ask input'); i.focus({ preventScroll: true }); i.select(); press(); } },
   ...Array.from(PROMPT).map((_, k) => ({ t: 5.35 + k * 0.042, run: () => setValue(PROMPT.slice(0, k + 1)) })),
   { t: 8.05, run: () => { press(); $('.ask .ink-btn').click(); } },
   { t: 16.8, run: () => { press(); $('.seg button[role=radio]:last-child').click(); document.body.classList.add('dark'); } },
@@ -151,6 +153,11 @@ window.__film = {
   // Step 2 (after React commits): seek animations, place camera and cursor.
   paint(vt) {
     const t = vt / 1000;
+    // Focus and clicks can scroll either document; the camera is the only thing that moves.
+    window.scrollTo(0, 0);
+    document.documentElement.scrollLeft = document.documentElement.scrollTop = 0;
+    document.body.scrollLeft = document.body.scrollTop = 0;
+    frame.contentWindow.scrollTo(0, 0);
     frame.contentWindow.__vclock.stepAnimations();
     window.__vclock.stepAnimations();
     const c = camAt(t);

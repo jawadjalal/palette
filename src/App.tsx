@@ -242,7 +242,7 @@ export function App(): ReactElement {
           ))}
         </div>
 
-        <Strip swatches={shown.swatches} arrived={arrived} settled={!streaming} onCopy={(s) => void doCopy(s.id, s.hex)} copied={copied} />
+        <Strip swatches={shown.swatches} previous={palette.swatches} arrived={arrived} settled={!streaming} onCopy={(s) => void doCopy(s.id, s.hex)} copied={copied} />
 
         <section className="meta" aria-live="polite">
           <div className="title">
@@ -343,12 +343,15 @@ function Mark({ swatches }: { swatches: Swatch[] }): ReactElement {
 
 function Strip({
   swatches,
+  previous,
   arrived,
   settled,
   onCopy,
   copied,
 }: {
   swatches: Swatch[];
+  /** The palette on screen before this one: a slot keeps its old colour while it drains. */
+  previous: Swatch[];
   arrived: boolean[];
   settled: boolean;
   onCopy: (s: Swatch) => void;
@@ -358,6 +361,7 @@ function Strip({
     <section className="strip" data-settled={settled} aria-label="Palette">
       {swatches.map((s, i) => {
         const on = arrived[i] ?? true;
+        const fill = on ? s.hex : (previous[i]?.hex ?? s.hex);
         const [l, c, h] = cssOklch(s.oklch).replace(/^oklch\(|\)$/g, '').split(' ');
         return (
           <button
@@ -365,7 +369,7 @@ function Strip({
             type="button"
             className="col"
             data-on={on}
-            style={{ '--c': s.hex, '--on': s.on, flexGrow: settled ? s.share : 20, transitionDelay: settled ? `${i * 40}ms` : '0ms' } as CSSProperties}
+            style={{ '--c': fill, '--on': s.on, flexGrow: settled ? s.share : 20, transitionDelay: settled ? `${i * 40}ms` : '0ms' } as CSSProperties}
             onClick={() => onCopy(s)}
             aria-label={`${s.index}, ${s.name}, ${s.role}, ${s.hex}. Copy hex.`}
           >

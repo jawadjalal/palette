@@ -201,7 +201,7 @@ button {
   inset: 0;
   background: var(--c);
   clip-path: inset(100% 0 0 0);
-  transition: clip-path 0.7s var(--ease), background-color 0.6s var(--ease);
+  transition: clip-path 0.7s var(--ease);
 }
 .col[data-on='true'] .fill {
   clip-path: inset(0 0 0 0);
