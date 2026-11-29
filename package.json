@@ -1,0 +1,29 @@
+{
+  "name": "palette",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Type what you're making. Get a palette a designer would hand you, applied in light and dark, and one click to send it to your coding agent.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build && node scripts/registry.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "registry": "node scripts/registry.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.6",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "5.0.4",
+    "typescript": "5.9.3",
+    "vite": "7.1.9",
+    "vitest": "3.2.4"
+  }
+}
