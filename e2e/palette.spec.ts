@@ -57,9 +57,12 @@ test('a prompt streams into a palette, a share link and an agent prompt', async 
 test('a share link renders without calling the model', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/');
+  await expect(page).toHaveURL(/#p=/);
+  const before = page.url();
   await page.getByLabel('What are you making?').fill(run.prompt);
   await page.getByRole('button', { name: /make/ }).click();
   await expect(page.locator('.meta h1')).toHaveText('Quiet Watch');
+  await expect.poll(() => page.url()).not.toBe(before);
   const link = page.url();
   const fresh = await page.context().newPage();
   const api2 = await mockApi(fresh);

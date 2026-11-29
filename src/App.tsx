@@ -327,8 +327,8 @@ export function App(): ReactElement {
               </button>
             )}
           </div>
-          <div id="export-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0}>
-            {tab === 'contrast' ? <Contrast palette={palette} /> : <pre className="code">{exportText[tab]}</pre>}
+          <div id="export-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+            {tab === 'contrast' ? <Contrast palette={palette} /> : <pre className="code" tabIndex={0}>{exportText[tab]}</pre>}
           </div>
         </section>
       </main>
