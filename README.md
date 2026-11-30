@@ -47,6 +47,7 @@ These were measured in a logged-in desktop Chrome on 29 Nov 2026 (see [docs/x-la
 | Text on every ramp step ≥ 4.5:1 | **5,990 of 5,990** steps across 599 random colours, in a property test. That test also checks that lightness falls monotonically and that the named colour stays exact. |
 | Type pairings | Every pairing passes AA (≥ 4.5:1), checked in a unit test. In the Night Crossing set, 3 of 8 also pass AAA (7:1). |
 | Cost < $0.001 per palette | **About $0.00014.** That's ~450–520 tokens in and ~104 out, at Morph's list price for this model of $0.12/M in and $0.80/M out. Repeats cost $0. |
+| Different briefs, different systems | Ten varied briefs, recorded in `test/fixtures/variety.json` (re-record with `node scripts/variety.mjs`). Before 30 Nov's prompt fix, all 10 opened on the same cream and an amber recurred in slot 03. After: **3 of 10** open on a warm off-white (bar: at most 1 in 3). **83** cross-system pairs within ΔE 5, against 229 before and 83 for random palettes. Near-exact repeats (ΔE < 2) fell from 70 to 13, and no two systems share more than 5 colours (9 before). Zero pairs within ΔE 5 isn't a usable bar: ten random palettes never get there (0 of 400 runs). |
 | Accessibility | axe (WCAG 2.0–2.2 A/AA) reports zero violations in light, in dark and at phone width. |
 | Bundle | 79.6 kB gzipped JS on first load; the image export loads on demand (14.3 kB). 4.3 kB gzipped CSS. |
 | Tests | 38 unit tests and 8 Playwright end-to-end tests. The end-to-end tests include the X preview size and a real zip with every PNG at full size. |

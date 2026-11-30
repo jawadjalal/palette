@@ -1,0 +1,45 @@
+{
+ "recorded": "2026-11-30T18:06:17.406Z",
+ "answers": [
+  {
+   "prompt": "a night ferry line across the Baltic",
+   "text": "Ice #DCEEF3\nFog #A8C3CB\nHull #3D6B7A\nPilot #1F4854\nChart #162F3A\nBeacon #E8A33D\nSignal #C4432E\nname: Night Crossing\nmood: Cold salt fog, diesel and brass lamps on black water under a low Baltic sky."
+  },
+  {
+   "prompt": "the london underground at 6am",
+   "text": "Dawn #F2C9A8\nTurnstile #D4A574\nTile #B08560\nRoundel #C8102E\nSignal #E8A020\nCarriage #5C6B7A\nTunnel #2E3843\nSoot #1A1E24\nname: First Train\nmood: Cold platform tile, sodium glow on steel rails, a red roundel cutting through morning gloom."
+  },
+  {
+   "prompt": "a pachinko parlour in Tokyo",
+   "text": "Pachinko #F2D024\nNeon #FF3D6E\nKettle #E8542A\nSteel #7E8A94\nCabinet #5B4A8C\nSmoke #3A3438\nLacquer #1E1A22\nFelt #0F6E5A\nPlastic #D9CFC0\nname: Parlour Glow\nmood: Fluorescent light on chrome trays, cigarette haze and lacquered steel under a thousand glittering balls."
+  },
+  {
+   "prompt": "a coral reef research station at noon",
+   "text": "Bleach #F2F7F0\nLagoon #A9E8DE\nTurquoise #2EC4B6\nParrotfish #0E8C8C\nCoral #F0604E\nAnemone #C9316E\nReef #0B4A52\nTrench #062A33\n\nname: Reef Noon\nmood: Shallow water over white sand, bleached coral heads, and fish flashing through hard noon light."
+  },
+  {
+   "prompt": "a children's science museum in Mexico City",
+   "text": "Papel #F4E9D8\nVolcán #E86A4A\nCempasúchil #F2A93B\nXolo #2B2B2B\nJade #1F8A70\nTiza #D9E4E0\nCielo #4A9BC4\nMagnetita #1A2B2E\n\nname: Museo Chispa\nmood: Sunlit volcanic stone, painted courtyard walls and cool jade tile under a high glass roof."
+  },
+  {
+   "prompt": "a fintech for freelance illustrators",
+   "text": "Ledger #1F3A5F\nInk #2D5A7B\nBristol #E8F0F2\nGraphite #5A6B7A\nMarker #D94F3D\nHighlight #F2C14E\nStipple #8FA9B8\nMargin #3D8B7D\n\nname: Drawn Ledger\nmood: Cool paper stock, graphite smudges and a red marker circle under a client's late invoice."
+  },
+  {
+   "prompt": "a Scandinavian sauna brand",
+   "text": "Stone #8A8178\nBirch #D9C9A8\nSpruce #4A5D4E\nSmoke #B8B2A8\nEmber #C96A3D\nSteam #E8E2D6\nLöyly #7A3B2E\nNight #2E2A26\nname: Löyly & Stone\nmood: Wet birch, smoked spruce, hot granite and steam curling in low Nordic light."
+  },
+  {
+   "prompt": "a heavy metal festival in Finland",
+   "text": "Kelo #1A1C1B\nKaski #2E3230\nRuoste #7A3B2E\nKuona #4A5250\nTerva #14100E\nVeri #8E1B24\nTina #9AA3A0\nLumi #D4DCD8\nname: Kelo Kaski\nmood: Cold spruce forest at night, rusted iron, birch bark, and the flat grey light before a storm."
+  },
+  {
+   "prompt": "an organic baby food startup",
+   "text": "Pulp #F2E6C9\nPear #CDDB8F\nZucchini #A8C46A\nSquash #E8A94F\nBeetroot #B44A5E\nBarley #C9B896\nKale #4A6B4E\nSoil #3A2E23\n\nname: First Mash\nmood: Sunlit garden rows, muslin, steamed vegetables in a warm kitchen, soil under small fingers."
+  },
+  {
+   "prompt": "a luxury watchmaker in Geneva",
+   "text": "Côtes #1B3A5C\nÉmail #2E6B7A\nGuilloché #6E9BA8\nAiguille #B9D2D6\nOr #C6A24B\nLaiton #8A6F45\nNuit #0E1A26\nname: Maison Genève\nmood: Cold lake light on brushed steel, fired enamel dials, and the warm glint of a gold hand."
+  }
+ ]
+}

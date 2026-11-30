@@ -92,7 +92,7 @@ export async function GET(request: Request): Promise<Response> {
         reasoning: { enabled: false },
         chat_template_kwargs: { thinking: false, enable_thinking: false },
         max_tokens: 900,
-        temperature: v === 0 ? 0.8 : 1.0,
+        temperature: v === 0 ? 0.9 : 1.0,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: brief },

@@ -1,0 +1,45 @@
+{
+ "recorded": "2026-11-30T18:02:45.866Z",
+ "answers": [
+  {
+   "prompt": "a night ferry line across the Baltic",
+   "text": "Salt #EDEAE0\nFoam #C9CCC4\nHull #8B9089\nSignal #E8A63C\nBeacon #C8543A\nWater #3E5A63\nTrough #2A3E47\nPilot #1B2A31\nNight #0D1418\n\nname: Night Crossing\nmood: Cold sea air, diesel and deck lights, a ship's wake under a low Nordic sky."
+  },
+  {
+   "prompt": "the london underground at 6am",
+   "text": "Porcelain #F1EDE4\nMorning #D8D2C4\nRoundel #E1251B\nNavy #1B2A4A\nTile #B9A88C\nSignal #2E7D5B\nSoot #4A453F\nIron #2B2926\nTunnel #141311\nname: First Train\nmood: Cold platform light on glazed brick, warm carriage glow, and the deep dark of tunnels before dawn."
+  },
+  {
+   "prompt": "a pachinko parlour in Tokyo",
+   "text": "Chalk #F4F1E8\nCellophane #E3D9C4\nBrass #C9A227\nNeon #F03B6E\nCabinet #8C3A4A\nEnamel #4E6E7A\nPachinko #2B3A67\nLacquer #1C1B1F\nVelvet #0D0C10\n\nname: Ginza Hall\nmood: Fluorescent glare on polished chrome, cigarette haze, gold trim, and the hum of ten thousand steel balls."
+  },
+  {
+   "prompt": "a coral reef research station at noon",
+   "text": "Chalk #F4F1E8\nFoam #D9E6E2\nLagoon #8FC9C4\nAcropora #E8825A\nSeagrass #6E9A5E\nBrain #C9A45C\nReef #2F7A82\nBasalt #3A4A4C\nTrench #141F22\nname: Noon Reef\nmood: Sunlit shallows over bleached coral heads, warm sand and cool water shadow at midday."
+  },
+  {
+   "prompt": "a children's science museum in Mexico City",
+   "text": "Papel #F4EFE3\nCal #E6D9C2\nAdobe #C97B4A\nMaíz #E8B23A\nNopal #6E9B5A\nTalavera #2E6E8E\nVolcán #5A5650\nTinta #2B2A28\nObsidiana #17161A\nname: Museo Semilla\nmood: Sunlit clay courtyards, painted tile, and the cool shade of volcanic stone where kids crowd around experiments."
+  },
+  {
+   "prompt": "a fintech for freelance illustrators",
+   "text": "Vellum #F4F1EA\nBristol #E3DCCB\nKraft #C8B89A\nSaffron #E8A317\nOchre #B87A2E\nVerdigris #4E8C7A\nInk #2B3A44\nCharcoal #1F262B\nPitch #14181B\nname: Ledger Paper\nmood: Warm paper stock, graphite smudge and a single coin of yellow ink under studio lamplight."
+  },
+  {
+   "prompt": "a Scandinavian sauna brand",
+   "text": "Birch #F4F1EA\nLinen #E3DCCF\nAspen #C9C1AE\nEmber #D96E3A\nPine #6E7F6A\nStone #8C8577\nTar #3E3A34\nSmoke #26241F\nChar #15140F\nname: Löyly & Pine\nmood: Pale birch timber, hot stone, and the low amber glow of a stove at dusk."
+  },
+  {
+   "prompt": "a heavy metal festival in Finland",
+   "text": "Kilpi #E8E4DC\nSavi #C4B7A5\nKallio #8C8579\nTerva #3B322A\nKuusi #2C3A2E\nJää #A8C4CC\nHehku #D9431E\nYö #1A1A1C\nNoki #0E0D0C\n\nname: Kallio Kilta\nmood: Wet granite, pine tar smoke, and the low midsummer sun bleeding through birch."
+  },
+  {
+   "prompt": "an organic baby food startup",
+   "text": "Puree #F7F3EA\nOatmeal #E8DECB\nSquash #E9A13B\nPea #8FA65A\nBeet #A63A52\nPlum #6B4A6E\nKale #3E5C48\nBark #4A3B2E\nSoil #2A241C\n\nname: First Spoon\nmood: Steam-softened roots and market crates, morning light through a kitchen window onto waxed paper."
+  },
+  {
+   "prompt": "a luxury watchmaker in Geneva",
+   "text": "Dial #F4F1EA\nCôtes #DCD5C6\nRhodium #B4AFA4\nGeneva #8A8D8F\nBlued #2C4A7C\nGuilloché #6E7A72\nBreguet #C49A3F\nEscapement #3A3F42\nAnthracite #191B1D\n\nname: Maison Genève\nmood: Cold lacustrine light on brushed steel, fired enamel dials and hand-blued screws under a loupe."
+  }
+ ]
+}

@@ -172,7 +172,16 @@ export function buildBrand(input: Partial<BrandSeed>): Brand {
     .map((c) => ({ ...c, o: hexToOklch(c.hex) }))
     .sort((a, b) => b.o.l - a.o.l);
   const ramps = sorted.map((c, i) => buildRamp(c.name, c.hex, i + 1));
-  const roles: Seed = { name: seed.name, mood: seed.mood, colors: rolesFrom(seed.colors) };
+  // A system needn't name a white or a black: when its lightest calm colour isn't light enough for a
+  // page, the ground comes from that colour's 50 step, and the ink from the darkest colour's 900.
+  const roleColors = rolesFrom(seed.colors).map((c) => {
+    const ramp = ramps.find((r) => r.name === c.name && r.hex === c.hex.toUpperCase());
+    if (!ramp) return c;
+    if (c.role === 'ground' && ramp.oklch.l < 0.9) return { ...c, name: `${c.name} 50`, hex: ramp.steps[0]!.hex };
+    if (c.role === 'ink' && ramp.oklch.l > 0.3) return { ...c, name: `${c.name} 900`, hex: ramp.steps[9]!.hex };
+    return c;
+  });
+  const roles: Seed = { name: seed.name, mood: seed.mood, colors: roleColors };
   return { name: seed.name, mood: seed.mood, ramps, palette: buildPalette(roles), seed: roles };
 }
 

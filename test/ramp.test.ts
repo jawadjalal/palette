@@ -60,6 +60,17 @@ describe('ramps', () => {
     expect(roles.find((r) => r.role === 'accent')?.name).toBe('Sodium');
   });
 
+  it('a system without a true light or dark colour takes its ground and ink from the ramps', () => {
+    const b = buildBrand({ name: 'Reef', colors: [{ name: 'Lagoon', hex: '#A9E8DE' }, { name: 'Turquoise', hex: '#2EC4B6' }, { name: 'Coral', hex: '#F0604E' }, { name: 'Reef', hex: '#0E8C8C' }] });
+    const ground = b.seed.colors.find((c) => c.role === 'ground')!;
+    const ink = b.seed.colors.find((c) => c.role === 'ink')!;
+    expect(ground.name).toBe('Lagoon 50');
+    expect(hexToOklch(ground.hex).l).toBeGreaterThan(0.95);
+    expect(ink.name).toBe('Reef 900');
+    expect(hexToOklch(ink.hex).l).toBeLessThan(0.3);
+    expect(b.palette.pairs.every((p) => p.ratio >= p.min)).toBe(true);
+  });
+
   it('normalises what the model sends: dedupes, caps at 12, trims names', () => {
     const many = Array.from({ length: 20 }, (_, i) => ({ name: `Colour number ${i} with a long name`, hex: randomHex(i + 3) }));
     const s = normalizeBrand({ name: 'X', colors: [...many, many[0]!, { name: 'Bad', hex: 'nope' }] });
